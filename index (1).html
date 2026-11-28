@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Payroll Non Telkom</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0816;overflow:hidden;font-family:Inter,"DM Sans","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1d1d1f}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+#stage{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(1200px 700px at 20% 10%,#7a3fc0 0%,transparent 60%),radial-gradient(900px 600px at 90% 90%,#3a1f7a 0%,transparent 60%),linear-gradient(135deg,#25144f,#4b2384 55%,#1b1038)}
+.menubar{position:absolute;top:0;left:0;right:0;height:26px;background:rgba(18,10,36,.85);color:#fff;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px;z-index:9000}
+.menubar b{font-weight:700}.menubar .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+.apple{width:13px;height:13px;border-radius:50%;background:#fff;display:inline-block}
+#vpnBtn{background:none;border:0;color:#fff;display:flex;gap:6px;align-items:center;padding:2px 6px;border-radius:5px}
+#vpnBtn:hover{background:rgba(255,255,255,.15)}
+.vdot{width:8px;height:8px;border-radius:50%;background:#888}.vdot.on{background:#30d158}
+.pop{position:absolute;background:rgba(245,245,247,.98);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45);z-index:9500;padding:12px;font-size:13px}
+.dock{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);height:70px;padding:7px 10px;border-radius:20px;background:rgba(255,255,255,.18);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);display:flex;gap:10px;z-index:8000}
+.ic{width:54px;height:54px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.3);border:0}
+.ic:hover{transform:translateY(-4px)}.ic small{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000;opacity:0}
+.ic:hover small{opacity:1}.ic .dot{position:absolute;bottom:-6px;width:4px;height:4px;border-radius:50%;background:#fff;display:none}.ic.open .dot{display:block}
+.ic .badge{position:absolute;top:-5px;right:-5px;background:#ff3b30;font-size:11px;padding:1px 6px;border-radius:10px;display:none}.ic .badge.on{display:block}
+.win{position:absolute;background:#fff;border-radius:11px;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}
+.win.min{display:none}
+.tl{display:flex;gap:8px;align-items:center}.tl i{width:12px;height:12px;border-radius:50%;display:block;cursor:pointer}
+.tl i:nth-child(1){background:#ff5f57}.tl i:nth-child(2){background:#febc2e}.tl i:nth-child(3){background:#28c840}
+.tbar{height:34px;display:flex;align-items:center;padding:0 12px;gap:12px;flex:none;cursor:default;user-select:none}
+.tbar .tt{margin:auto;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.gray{color:#888}
+/* ---------- HUD / misi ---------- */
+#hud{position:absolute;right:16px;top:36px;width:400px;bottom:96px;background:#14121f;color:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6);border:1px solid #3b3560;z-index:8500;display:flex;flex-direction:column;overflow:hidden}
+#hud.hide{display:none}
+#hud .hd{padding:14px 16px 10px;border-bottom:1px solid #2c2846}
+.kick{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffb547;font-weight:700}
+#hud h2{font-size:18px;margin:4px 0 2px;line-height:1.25}
+#hud .meta{font-size:12px;color:#aaa;display:flex;gap:12px}
+#hud .body{flex:1;overflow:auto;padding:10px 14px 14px}
+#hud .body::-webkit-scrollbar{width:8px}#hud .body::-webkit-scrollbar-thumb{background:#3b3560;border-radius:4px}
+.lvdesc{font-size:12.5px;color:#cfcaf0;line-height:1.5;margin-bottom:10px}
+.step{display:flex;gap:10px;padding:8px 9px;border-radius:9px;margin-bottom:5px;align-items:flex-start;background:#1c1930}
+.step .s{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#3a3560}
+.step.done .s{background:#2e7d4f}.step.cur{outline:1px solid #ffb547;background:#2a2547}.step.cur .s{background:#ffb547;color:#000}
+.step p{font-size:12.5px;line-height:1.4}.step .h{font-size:12px;color:#ffd58a;margin-top:6px;line-height:1.45;display:none}.step.showh .h{display:block}
+.hbtn{background:#2c2846;color:#ddd;border:1px solid #4a4472;border-radius:7px;padding:3px 9px;font-size:11.5px;margin-top:6px}
+.btn{display:inline-block;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;border:0}
+.b1{background:#ffb547;color:#1b1400}.b2{background:#2c2846;color:#ddd;border:1px solid #4a4472}
+.lvlist{margin-top:12px;border-top:1px solid #2c2846;padding-top:10px}
+.lvrow{display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 6px;border-radius:6px;color:#bbb}
+.lvrow.cur{background:#2a2547;color:#fff}.lvrow.done{color:#7fd6a0}.lvrow.lock{color:#5d5880}
+.lvrow .n{width:22px;text-align:right;font-weight:700}.lvrow .st{margin-left:auto}
+.grp{font-size:10.5px;letter-spacing:.07em;color:#8e88bd;margin:10px 0 4px;text-transform:uppercase;font-weight:700}
+.qbox{background:#221e38;border:1px solid #4a4472;border-radius:10px;padding:10px;margin:8px 0}
+.qbox label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin:5px 0;cursor:pointer;line-height:1.35}
+.qbox select,.qbox input[type=text]{background:#14121f;color:#fff;border:1px solid #4a4472;border-radius:6px;padding:4px 6px}
+#toast{position:absolute;left:50%;top:40px;transform:translateX(-50%);background:#14121f;color:#fff;padding:10px 16px;border-radius:10px;z-index:9900;border:1px solid #ffb547;font-size:13px;display:none;max-width:700px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.bad{border-color:#ff5f57}
+#modal{position:absolute;inset:0;background:rgba(5,3,15,.6);z-index:9800;display:none;align-items:center;justify-content:center}
+#modal.on{display:flex}
+#modal .card{background:#14121f;color:#fff;border-radius:16px;padding:24px 26px;width:620px;border:1px solid #4a4472;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#modal h3{font-size:22px;margin:6px 0 10px}#modal p,#modal li{font-size:14px;line-height:1.55;color:#d6d2f2}#modal ul{margin:8px 0 8px 20px}
+/* ---------- dialogs (mac light) ---------- */
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.18);z-index:9600;display:flex;align-items:flex-start;justify-content:center;padding-top:120px}
+.dlg .box{background:#f6f6f8;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.45);width:560px;padding:16px 18px;font-size:13px}
+.dlg h4{font-size:14px;margin-bottom:10px}
+.dlg .row{display:flex;gap:10px;align-items:center;margin:8px 0}
+.dlg .row>span{width:110px;color:#555}
+.dlg input[type=text],.dlg select{flex:1;border:1px solid #c8c8cc;border-radius:6px;padding:5px 8px;background:#fff}
+.dlg .tree{border:1px solid #d0d0d4;border-radius:8px;background:#fff;height:220px;overflow:auto;padding:4px 0}
+.dlg .tree div{padding:3px 10px;cursor:pointer;white-space:nowrap}
+.dlg .tree div.sel{background:#2f6fdf;color:#fff}
+.dlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.mbtn{border:1px solid #c8c8cc;background:#fff;border-radius:6px;padding:4px 14px}.mbtn.pri{background:#2f6fdf;color:#fff;border-color:#2f6fdf}
+.ctx{position:absolute;background:rgba(246,246,248,.98);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:5px;z-index:9700;min-width:200px;font-size:13px}
+.ctx div{padding:4px 12px;border-radius:5px;cursor:pointer}.ctx div:hover{background:#2f6fdf;color:#fff}.ctx hr{border:0;border-top:1px solid #ddd;margin:4px 0}
+.ctx div.dis{color:#aaa;pointer-events:none}
+/* ---------- Finder ---------- */
+.finder{display:flex;flex:1;min-height:0}
+.fside{width:180px;background:#ecebf0;padding:8px 10px;font-size:12.5px;color:#333;overflow:auto}
+.fside h6{font-size:11px;color:#999;margin:10px 0 3px;font-weight:600}
+.fside div{padding:3px 6px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fside div.sel{background:#d5d4dc}
+.fmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.fhead{height:38px;display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700;font-size:13px;border-bottom:1px solid #e5e5e5}
+.fhead button{border:0;background:none;font-size:16px;color:#666}
+.flist{flex:1;overflow:auto}
+.frow{display:grid;grid-template-columns:1fr 150px 70px 90px;padding:3px 12px;font-size:12.5px;cursor:default;user-select:none}
+.frow:nth-child(even){background:#f4f4f6}.frow.sel{background:#2f6fdf!important;color:#fff}.frow.sel .gray{color:#dde}
+.fhrow{font-size:11px;color:#888;border-bottom:1px solid #eee;background:#fff!important}
+.ico{display:inline-block;width:15px;height:13px;margin-right:8px;vertical-align:-1px;border-radius:2px;text-align:center;font-size:8px;line-height:13px;color:#fff;font-weight:800}
+.ico.fold{background:#4aa3f0}.ico.x{background:#1e6e42}.ico.xls{background:#3a8f5e}.ico.pdf{background:#d93025}.ico.sql{background:#7b5a3c}.ico.rar{background:#8a5}
+.fstat{height:24px;border-top:1px solid #e5e5e5;font-size:11.5px;color:#888;display:flex;align-items:center;padding:0 12px}
+/* ---------- Excel ---------- */
+.xl .tbar{background:#1e6e42;color:#fff}.xl.wps .tbar{background:#c0392b}
+.ribtabs{background:#f3f3f3;display:flex;gap:20px;padding:6px 14px 0;font-size:12px;color:#333;border-bottom:1px solid #ddd;flex:none}
+.ribtabs span{padding-bottom:5px;cursor:pointer}.ribtabs .on{color:#1e6e42;border-bottom:3px solid #1e6e42;font-weight:700}
+.wps .ribtabs .on{color:#c0392b;border-color:#c0392b}
+.ribbon{background:#f3f3f3;height:56px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #d0d0d0;font-size:11px;color:#333;flex:none;gap:2px}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px;height:48px;border-radius:5px;border:0;background:none;gap:3px;font-size:11px;color:#333}
+.rb:hover{background:#e2e2e2}.rb b{font-size:16px}
+.rsep{width:1px;height:40px;background:#ddd;margin:0 4px}
+.fbar{display:flex;align-items:center;height:28px;border-bottom:1px solid #d0d0d0;background:#fff;flex:none}
+.fbar .nm{width:84px;border-right:1px solid #ddd;padding:0 8px;font-size:12px}
+.fbar .fx{padding:0 10px;color:#777;border-right:1px solid #ddd;font-style:italic}
+.fbar input{flex:1;border:0;outline:0;padding:0 10px;font-family:"DejaVu Sans Mono",Menlo,monospace;font-size:12px;height:100%}
+.gridwrap{flex:1;overflow:auto;position:relative;background:#fff;min-height:0}
+table.g{border-collapse:collapse;table-layout:fixed;font-family:Carlito,Calibri,Arial,sans-serif;font-size:13px;user-select:none}
+table.g td,table.g th{border:1px solid #e1e1e1;height:21px;padding:0 4px;white-space:nowrap;overflow:hidden}
+table.g th{background:#f3f3f3;font-weight:400;color:#555;font-family:Inter,sans-serif;font-size:11px;text-align:center;position:sticky;top:0;z-index:2}
+table.g th.rh,table.g td.rh{background:#f3f3f3;color:#555;text-align:center;font-family:Inter,sans-serif;font-size:11px;position:sticky;left:0;z-index:1}
+table.g th.corner{left:0;z-index:3;cursor:pointer}
+table.g th.hl,table.g td.rh.hl{background:#d3e7da;color:#1e6e42;font-weight:700}
+table.g td.n{text-align:right}table.g td.err{color:#c00;text-align:center}
+table.g td.in{background:#e6efe9}table.g td.cur{outline:2px solid #1e6e42;outline-offset:-2px}
+table.g td.pt{background:#dbe8ff!important}table.g td.cp{outline:2px dashed #1e6e42;outline-offset:-2px}
+table.g td.tx{position:relative}table.g td.tx:before{content:"";position:absolute;left:0;top:0;border-top:6px solid #2e7d32;border-right:6px solid transparent}
+table.g td.hdr{font-weight:700;background:#fafafa}
+table.g td.or{background:#f8cbad}table.g td.ye{background:#ffe699}table.g td.bl{background:#bdd7ee}table.g td.num1{color:#999;font-size:11px;text-align:center}
+.fillh{position:absolute;width:7px;height:7px;background:#1e6e42;border:1px solid #fff;cursor:crosshair;z-index:4}
+.tabs{height:28px;background:#f3f3f3;border-top:1px solid #ccc;display:flex;align-items:center;gap:2px;padding-left:40px;font-size:12px;flex:none;overflow:hidden}
+.tabs span{padding:4px 12px;color:#444;cursor:pointer;white-space:nowrap}.tabs .on{background:#fff;color:#1e6e42;font-weight:700;border-bottom:2px solid #1e6e42}
+.wps .tabs .on{color:#c0392b;border-color:#c0392b}
+.status{height:22px;background:#f3f3f3;border-top:1px solid #ddd;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#555;gap:16px;flex:none}
+.xtip{position:absolute;background:#fffbe6;border:1px solid #c9b458;padding:3px 8px;font-size:11.5px;border-radius:3px;z-index:6;pointer-events:none;white-space:nowrap}
+.warnchip{position:absolute;z-index:5;background:#fff;border:1px solid #e0a800;color:#8a6d00;border-radius:4px;font-size:11px;padding:1px 6px;cursor:pointer}
+/* ---------- Chrome ---------- */
+.ch .tbar{background:#dee1e6;height:38px;align-items:flex-end;padding-bottom:0}
+.ch .ctab{background:#c9cdd3;padding:7px 14px;border-radius:8px 8px 0 0;font-size:12px;color:#333;min-width:140px;max-width:200px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .ctab.on{background:#fff}
+.urlbar{height:36px;background:#fff;display:flex;align-items:center;padding:0 12px;gap:10px;border-bottom:1px solid #ddd;flex:none}
+.urlbar .bar{flex:1;background:#f1f3f4;border-radius:16px;padding:6px 14px;font-size:12.5px;color:#333;white-space:nowrap;overflow:hidden}
+.page{flex:1;overflow:auto;position:relative;min-height:0}
+.unreach{padding:80px 120px;color:#333}.unreach h1{font-size:24px;font-weight:500;margin:14px 0}
+/* NEWPASTA (AdminLTE look) */
+.np{font-family:"Source Sans Pro","Fira Sans",Inter,sans-serif;display:flex;flex-direction:column;height:100%}
+.np .hdr{display:flex;height:44px;flex:none}.np .logo{width:200px;background:#367fa9;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center}
+.np .hb{flex:1;background:#3c8dbc;color:#fff;display:flex;align-items:center;padding:0 16px;font-size:13px}
+.np .bodyx{flex:1;display:flex;min-height:0}
+.np .side{width:200px;background:#222d32;color:#b8c7ce;font-size:12.5px;overflow:auto;flex:none}
+.np .side .u{padding:12px 14px;color:#fff;font-weight:700;font-size:12px;display:flex;gap:10px;align-items:center}
+.np .side .lm{background:#1a2226;color:#4b646f;font-size:10px;padding:7px 14px}
+.np .side .it{padding:10px 14px;display:flex;justify-content:space-between;cursor:pointer}.np .side .it:hover{color:#fff}
+.np .side .it.act{background:#1e282c;color:#fff;border-left:3px solid #3c8dbc}
+.np .side .sub{padding:7px 14px 7px 28px;font-size:11.5px;color:#8aa4af;background:#2c3b41;cursor:pointer}.np .side .sub:hover,.np .side .sub.act{color:#fff}
+.np .main{flex:1;background:#ecf0f5;padding:14px 16px;overflow:auto}
+.np .box{background:#fff;border-top:3px solid #d2d6de;padding:12px 14px;margin-bottom:12px}
+.np table.t{width:100%;border-collapse:collapse;font-size:12px}.np table.t th{text-align:left;border-bottom:2px solid #ddd;padding:7px 6px}.np table.t td{border-top:1px solid #eee;padding:6px}
+.npb{border:0;color:#fff;padding:5px 10px;border-radius:3px;font-size:11.5px;margin:1px}
+.g1{background:#00a65a}.bl1{background:#3c8dbc}.or1{background:#f39c12}.rd1{background:#dd4b39}.aq1{background:#00c0ef}
+.nform .row{display:flex;flex-direction:column;margin-bottom:10px}.nform label{font-weight:700;font-size:12px;margin-bottom:4px}
+.nform select,.nform input{border:1px solid #d2d6de;padding:6px 8px;font-size:12.5px}
+/* HRMISTA */
+.hr{font-family:Inter,sans-serif;display:flex;height:100%}.hr .hs{width:190px;background:#2f3b45;color:#cfd8dc;font-size:12px;padding-top:10px;flex:none}
+.hr .hs div{padding:9px 14px;cursor:pointer}.hr .hs div.act{background:#d32f2f;color:#fff}.hr .hs .brand{color:#fff;font-weight:800;font-size:15px;padding:6px 14px 12px}
+.hr .hm{flex:1;background:#fafafa;padding:16px 20px;overflow:auto}
+.hr table.t{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff}.hr table.t th{background:#eceff1;text-align:left;padding:6px;border:1px solid #ddd}.hr table.t td{padding:5px 6px;border:1px solid #eee}
+.hrbtn{background:#d32f2f;color:#fff;border:0;border-radius:3px;padding:7px 12px;font-size:11.5px;margin:3px}
+/* Telegram */
+.tg{display:flex;height:100%}.tg .tl2{width:260px;border-right:1px solid #e5e5e5;overflow:auto;background:#fff;flex:none}
+.tg .chat{padding:9px 12px;display:flex;gap:10px;cursor:pointer;border-bottom:1px solid #f2f2f2}.tg .chat.on{background:#3390ec;color:#fff}
+.tg .av{width:38px;height:38px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.tg .cm{flex:1;min-width:0}.tg .cm b{display:block;font-size:13px}.tg .cm span{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tg .ub{background:#3390ec;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;align-self:center}
+.tg .room{flex:1;display:flex;flex-direction:column;background:#c9d9a8 linear-gradient(135deg,#d8e6b4,#b8cf8c)}
+.tg .rh{height:46px;background:#fff;display:flex;align-items:center;padding:0 14px;font-weight:700;flex:none}
+.tg .msgs{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.tg .m{max-width:70%;background:#fff;border-radius:12px;padding:7px 11px;font-size:13px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.tg .m .who{font-size:12px;font-weight:700;color:#3390ec;margin-bottom:2px}.tg .m .tm{font-size:10.5px;color:#999;text-align:right}
+.tg .m.me{align-self:flex-end;background:#effdde}
+.tg .att{display:flex;gap:8px;align-items:center;background:#f1f5ff;border-radius:8px;padding:6px 8px;margin:3px 0}
+/* DBeaver */
+.db{background:#2b2b2b;color:#ddd;font-size:12px}.db .tbar{background:#3c3f41;color:#ccc}
+.mono{font-family:"DejaVu Sans Mono",Menlo,monospace}
+.db textarea{background:#2b2b2b;color:#ddd;border:0;outline:0;resize:none;width:100%;height:100%;font-family:"DejaVu Sans Mono",monospace;font-size:12.5px;line-height:1.6;padding:8px 10px}
+.db table{border-collapse:collapse;width:100%;font-family:"DejaVu Sans Mono",monospace;font-size:12px}
+.db th{background:#3c3f41;color:#bbb;text-align:left;padding:4px 8px;position:sticky;top:0}.db td{padding:3px 8px;border-bottom:1px solid #333}
+.dbb{background:#4a4e50;color:#ddd;border:0;border-radius:4px;padding:4px 10px;font-size:12px}
+</style></head><body>
+<div id="stage">
+ <div class="menubar"><span class="apple"></span><b id="appname">Finder</b><span>File</span><span>Edit</span><span>Tampilan</span><span>Jendela</span><span>Bantuan</span>
+  <div class="r"><button id="vpnBtn" title="VPN kantor"><span class="vdot" id="vdot"></span>VPN</button><span>🔋 100%</span><span id="clock">Rab 18 Nov 08.02</span></div></div>
+ <div id="wins"></div>
+ <div id="hud"></div>
+ <div class="dock" id="dock"></div>
+ <div id="toast"></div>
+ <div id="modal"><div class="card" id="mcard"></div></div>
+</div>
+<script>
+"use strict";
+/* ================= util ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L=c=>{let s="";while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=(c-m-1)/26}return s};
+const CN=s=>{let n=0;for(const ch of s.toUpperCase())n=n*26+ch.charCodeAt(0)-64;return n};
+const A1=(r,c)=>L(c)+r;
+const Err=e=>({err:e}),isE=v=>v!==null&&typeof v==="object"&&"err" in v;
+const nf=n=>Math.abs(n).toLocaleString("id-ID",{maximumFractionDigits:2});
+const isNumStr=v=>typeof v==="string"&&/^\s*-?\d+(\.\d+)?\s*$/.test(v);
+let UID=1;const uid=()=>UID++;
+
+/* ================= workbooks ================= */
+const WBS=new Map();               // id -> wb
+function mkSheet(wb,name){return {uid:uid(),name,wb,cells:{},sty:{},w:{},nr:0,nc:0,frz:0}}
+function mkWB(name,sheets){const wb={id:uid(),name,sheets:[],act:0,file:null,textLevel:false};WBS.set(wb.id,wb);
+ (sheets||[["Sheet1"]]).forEach(s=>{const sh=mkSheet(wb,s[0]);wb.sheets.push(sh);if(s[1])fillSheet(sh,s[1],s[2]||{})});return wb}
+function fillSheet(sh,rows,o){rows.forEach((row,i)=>row.forEach((v,j)=>{if(v!==null&&v!==undefined&&v!=="")setRaw(sh,(o.r0||1)+i,j+1,v)}));
+ if(o.w)Object.assign(sh.w,o.w);if(o.sty)Object.assign(sh.sty,o.sty);if(o.hdr)for(let c=1;c<=sh.nc;c++)sh.sty[A1(o.hdr,c)]=sh.sty[A1(o.hdr,c)]||"hdr"}
+function setRaw(sh,r,c,v){const k=A1(r,c);if(v===null||v===undefined||v===""){delete sh.cells[k]}else{sh.cells[k]=v;if(r>sh.nr)sh.nr=r;if(c>sh.nc)sh.nc=c}}
+function recount(sh){let nr=0,nc=0;for(const k in sh.cells){const m=k.match(/^([A-Z]+)(\d+)$/);const r=+m[2],c=CN(m[1]);if(r>nr)nr=r;if(c>nc)nc=c}sh.nr=nr;sh.nc=nc}
+function cloneWB(wb,name){const n=mkWB(name,[]);wb.sheets.forEach(s=>{const t=mkSheet(n,s.name);t.cells={...s.cells};t.sty={...s.sty};t.w={...s.w};t.nr=s.nr;t.nc=s.nc;t.frz=s.frz;n.sheets.push(t)});n.textLevel=wb.textLevel;return n}
+const baseName=s=>String(s).toLowerCase().replace(/\.(xlsx|xls|csv)$/,"").trim();
+function findWB(name){const b=baseName(name);for(const wb of WBS.values())if(baseName(wb.name)===b&&!wb.dead)return wb;return null}
+function sheetOf(wb,name){const n=String(name).toLowerCase();return wb.sheets.find(s=>s.name.toLowerCase()===n)||null}
+
+/* ================= formula engine ================= */
+const TOK=[["ws",/\s+/y],["str",/"((?:[^"]|"")*)"/y],["fn",/([A-Za-z][A-Za-z0-9.]*)\s*\(/y],
+ ["ref",/((?:'(?:[^']|'')+'|\[[^\]]+\][A-Za-z0-9_. ]*|[A-Za-z_][A-Za-z0-9_.]*)!)?(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3})(?![A-Za-z0-9_(!])/y],
+ ["bool",/(TRUE|FALSE)(?![A-Za-z0-9_(])/iy],["num",/\d+(?:[.]\d+)?(?:[eE][+-]?\d+)?/y],["op",/<>|<=|>=|[-+*\/^&=<>(),;%]/y]];
+function tok(s){const out=[];let i=0;while(i<s.length){let hit=false;for(const [k,re] of TOK){re.lastIndex=i;const m=re.exec(s);if(m){i=re.lastIndex;hit=true;if(k!=="ws")out.push({k,m,i0:m.index});break}}if(!hit)throw new Error("tok")}return out}
+function mkref(sh,ref){let name=null,file=null;if(sh){name=sh.slice(0,-1);if(name[0]==="'")name=name.slice(1,-1).replace(/''/g,"'");const fm=name.match(/^\[([^\]]*)\](.*)$/);if(fm){file=fm[1];name=fm[2]}}
+ const [a,b]=ref.replace(/\$/g,"").toUpperCase().split(":");const pa=a.match(/^([A-Z]+)(\d*)$/),pb=(b||a).match(/^([A-Z]+)(\d*)$/);
+ const col=!pa[2];return {k:"ref",file,sh:name,col,c1:CN(pa[1]),r1:+pa[2]||0,c2:CN(pb[1]),r2:+pb[2]||0}}
+const PC=new Map();
+function parse(src){if(PC.has(src))return PC.get(src);const t=tok(src);let p=0;const isop=v=>t[p]&&t[p].k==="op"&&t[p].m[0]===v;
+ const cmp=()=>{let a=cat();while(t[p]&&t[p].k==="op"&&["=","<>","<",">","<=",">="].includes(t[p].m[0])){const op=t[p++].m[0];a={k:"bin",op,a,b:cat()}}return a};
+ const cat=()=>{let a=add();while(isop("&")){p++;a={k:"bin",op:"&",a,b:add()}}return a};
+ const add=()=>{let a=mul();while(isop("+")||isop("-")){const op=t[p++].m[0];a={k:"bin",op,a,b:mul()}}return a};
+ const mul=()=>{let a=pw();while(isop("*")||isop("/")){const op=t[p++].m[0];a={k:"bin",op,a,b:pw()}}return a};
+ const pw=()=>{let a=un();while(isop("^")){p++;a={k:"bin",op:"^",a,b:un()}}return a};
+ const un=()=>{if(isop("-")){p++;return {k:"neg",a:un()}}if(isop("+")){p++;return un()}let a=pri();while(isop("%")){p++;a={k:"bin",op:"/",a,b:{k:"v",v:100}}}return a};
+ const pri=()=>{const x=t[p++];if(!x)throw new Error("end");
+  if(x.k==="num")return {k:"v",v:+x.m[0]};if(x.k==="str")return {k:"v",v:x.m[1].replace(/""/g,'"')};
+  if(x.k==="bool")return {k:"v",v:x.m[1].toUpperCase()==="TRUE"};if(x.k==="ref")return mkref(x.m[1],x.m[2]);
+  if(x.k==="fn"){const n=x.m[1].toUpperCase(),args=[];if(isop(")")){p++;return {k:"fn",n,args}}
+   for(;;){if(isop(",")||isop(";")||isop(")"))args.push({k:"empty"});else args.push(cmp());if(isop(")")){p++;break}if(isop(",")||isop(";")){p++;continue}throw new Error("args")}return {k:"fn",n,args}}
+  if(x.k==="op"&&x.m[0]==="("){const e=cmp();if(!isop(")"))throw new Error(")");p++;return e}
+  throw new Error("bad")};
+ const e=cmp();if(p<t.length)throw new Error("extra");PC.set(src,e);return e}
+let MEMO=new Map(),STACK=new Set();
+const dirty=()=>{MEMO=new Map()};
+const num=v=>{if(isE(v))return v;if(v===null)return 0;if(typeof v==="boolean")return +v;if(typeof v==="number")return v;const s=String(v).trim();return s!==""&&isFinite(+s)?+s:Err("#VALUE!")};
+const str=v=>v===null?"":typeof v==="boolean"?(v?"TRUE":"FALSE"):String(v);
+const truthy=v=>{if(isE(v))return v;if(typeof v==="boolean")return v;if(typeof v==="number")return v!==0;if(v===null)return false;const s=String(v).toUpperCase();return s==="TRUE"?true:s==="FALSE"?false:Err("#VALUE!")};
+const eq=(a,b)=>typeof a==="number"&&typeof b==="number"?a===b:typeof a==="string"&&typeof b==="string"?a.trim().toLowerCase()===b.trim().toLowerCase():false;
+function resolveSheet(n,ctx){if(n.file){const wb=findWB(n.file);if(!wb)return null;return n.sh?sheetOf(wb,n.sh):wb.sheets[0]}if(n.sh)return sheetOf(ctx.wb,n.sh);return ctx}
+function sc(v){if(v&&v.rg){if(v.r1===v.r2&&v.c1===v.c2)return cv(v.sh,v.r1,v.c1);return Err("#VALUE!")}return v}
+function ev(n,ctx){switch(n.k){
+ case "v":return n.v;case "empty":return null;
+ case "ref":{const sh=resolveSheet(n,ctx);if(!sh)return Err("#REF!");return n.col?{rg:1,sh,r1:1,r2:Math.max(sh.nr,1),c1:Math.min(n.c1,n.c2),c2:Math.max(n.c1,n.c2)}:{rg:1,sh,r1:Math.min(n.r1,n.r2),r2:Math.max(n.r1,n.r2),c1:Math.min(n.c1,n.c2),c2:Math.max(n.c1,n.c2)}}
+ case "neg":{const v=num(sc(ev(n.a,ctx)));return isE(v)?v:-v}
+ case "bin":{const a=sc(ev(n.a,ctx)),b=sc(ev(n.b,ctx));if(isE(a))return a;if(isE(b))return b;
+  if(n.op==="&")return str(a)+str(b);
+  if(["=","<>","<",">","<=",">="].includes(n.op)){let x=a===null?(typeof b==="string"?"":0):a,y=b===null?(typeof a==="string"?"":0):b;let c;
+   if(typeof x==="number"&&typeof y==="number")c=x-y;else if(typeof x!==typeof y&&(n.op==="="||n.op==="<>"))c=1;else{x=str(x).toLowerCase();y=str(y).toLowerCase();c=x<y?-1:x>y?1:0}
+   return {"=":c===0,"<>":c!==0,"<":c<0,">":c>0,"<=":c<=0,">=":c>=0}[n.op]}
+  const x=num(a),y=num(b);if(isE(x))return x;if(isE(y))return y;
+  if(n.op==="+")return x+y;if(n.op==="-")return x-y;if(n.op==="*")return x*y;if(n.op==="^")return x**y;return y===0?Err("#DIV/0!"):x/y}
+ case "fn":return fn(n,ctx)}}
+function vals(n,ctx,out){const v=ev(n,ctx);if(v&&v.rg){for(let r=v.r1;r<=v.r2;r++)for(let c=v.c1;c<=v.c2;c++)out.push({v:cv(v.sh,r,c),rg:1})}else out.push({v:sc(v),rg:0});return out}
+function fn(n,ctx){const A=n.args,N=n.n,one=i=>A[i]&&A[i].k!=="empty"?sc(ev(A[i],ctx)):null;
+ if(N==="IF"){const t=truthy(one(0));if(isE(t))return t;const v=t?one(1):one(2);return A[t?1:2]?v:t}
+ if(N==="IFERROR"||N==="IFNA"){const v=one(0);return isE(v)&&(N==="IFERROR"||v.err==="#N/A")?one(1):v}
+ if(N==="ISNA"){const v=one(0);return isE(v)&&v.err==="#N/A"}
+ if(N==="ISERROR"){return isE(one(0))}
+ if(N==="AND"||N==="OR"){const xs=[];A.forEach(a=>vals(a,ctx,xs));let r=N==="AND";for(const x of xs){const t=truthy(x.v);if(isE(t))return t;r=N==="AND"?r&&t:r||t}return r}
+ if(N==="NOT"){const t=truthy(one(0));return isE(t)?t:!t}
+ if(N==="VALUE"){const v=one(0);return num(v)}
+ if(N==="TRIM"){return str(one(0)).trim().replace(/\s+/g," ")}
+ if(N==="UPPER")return str(one(0)).toUpperCase();if(N==="LOWER")return str(one(0)).toLowerCase();
+ if(N==="LEN")return str(one(0)).length;
+ if(N==="LEFT"||N==="RIGHT"){const s=str(one(0)),k=A[1]?num(one(1)):1;return N==="LEFT"?s.slice(0,k):s.slice(Math.max(0,s.length-k))}
+ if(["SUM","MIN","MAX","AVERAGE","COUNT","COUNTA"].includes(N)){const xs=[];A.forEach(a=>vals(a,ctx,xs));const ns=[];let ca=0;
+  for(const x of xs){if(x.v!==null)ca++;if(N==="COUNTA")continue;if(isE(x.v))return x.v;if(x.rg){if(typeof x.v==="number")ns.push(x.v)}else{const k=num(x.v);if(isE(k))return k;ns.push(k)}}
+  if(N==="COUNTA")return ca;if(N==="COUNT")return ns.length;if(N==="SUM")return ns.reduce((a,b)=>a+b,0);if(!ns.length)return N==="AVERAGE"?Err("#DIV/0!"):0;
+  return N==="MIN"?Math.min(...ns):N==="MAX"?Math.max(...ns):ns.reduce((a,b)=>a+b,0)/ns.length}
+ if(N==="COUNTIF"||N==="SUMIF"){const rg=ev(A[0],ctx);if(!rg||!rg.rg)return Err("#VALUE!");const crit=one(1);const srg=N==="SUMIF"&&A[2]?ev(A[2],ctx):rg;let n2=0,s=0;
+  for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){const v=cv(rg.sh,r,c);if(eq(v,crit)||(typeof crit==="number"&&v===crit)){n2++;if(N==="SUMIF"){const w=cv(srg.sh,srg.r1+(r-rg.r1),srg.c1+(c-rg.c1));if(typeof w==="number")s+=w}}}
+  return N==="COUNTIF"?n2:s}
+ if(N==="ROUND"||N==="ROUNDUP"||N==="ROUNDDOWN"){if(A.length<2)return Err("#N/A");const x=num(one(0)),d=num(one(1));if(isE(x))return x;if(isE(d))return d;const f=10**Math.trunc(d),ax=Math.abs(x)*f;
+  const r=N==="ROUND"?Math.round(+ax.toFixed(6)):N==="ROUNDUP"?Math.ceil(+ax.toFixed(6)):Math.floor(+ax.toFixed(6));return Math.sign(x)*r/f}
+ if(N==="ABS"){const x=num(one(0));return isE(x)?x:Math.abs(x)}
+ if(N==="CONCAT"||N==="CONCATENATE"){const xs=[];A.forEach(a=>vals(a,ctx,xs));let s="";for(const x of xs){if(isE(x.v))return x.v;s+=str(x.v)}return s}
+ if(N==="VLOOKUP"){if(A.length<3)return Err("#N/A");const look=one(0);if(isE(look))return look;const rg=ev(A[1],ctx);if(isE(rg))return rg;if(!rg||!rg.rg)return Err("#N/A");
+  const k=num(one(2));if(isE(k))return k;const ix=Math.trunc(k);if(ix<1)return Err("#VALUE!");if(ix>rg.c2-rg.c1+1)return Err("#REF!");
+  let ap=true;if(A[3]&&A[3].k!=="empty"){const a=truthy(one(3));if(isE(a))return a;ap=a}
+  let hit=0;for(let r=rg.r1;r<=rg.r2;r++){const v=cv(rg.sh,r,rg.c1);if(!ap){if(eq(v,look)){hit=r;break}}else{if(v===null||typeof v!==typeof look)continue;if(typeof v==="number"?v<=look:String(v).toLowerCase()<=String(look).toLowerCase())hit=r;else break}}
+  if(!hit)return Err("#N/A");const o=cv(rg.sh,hit,rg.c1+ix-1);return o===null?0:o}
+ return Err("#NAME?")}
+function cv(sh,r,c){const key=sh.uid+"!"+r+","+c;if(MEMO.has(key))return MEMO.get(key);const raw=sh.cells[A1(r,c)];let v;
+ if(raw===undefined||raw===null||raw==="")v=null;
+ else if(typeof raw==="string"&&raw[0]==="="){if(STACK.has(key))return Err("#REF!");STACK.add(key);try{v=sc(ev(parse(raw.slice(1)),sh));if(v===null)v=0}catch(e){v=Err("#NAME?")}STACK.delete(key)}
+ else v=raw;MEMO.set(key,v);return v}
+/* shift relative refs in a formula by dr,dc (for copy / fill) */
+function shiftF(f,dr,dc){if(typeof f!=="string"||f[0]!=="=")return f;let t;try{t=tok(f.slice(1))}catch(e){return f}
+ let out="",last=0;const s=f.slice(1);
+ for(const x of t){if(x.k!=="ref")continue;const pre=x.m[1]||"",body=x.m[2];const st=x.i0+pre.length;
+  const nb=body.split(":").map(p=>{const m=p.match(/^(\$?)([A-Za-z]{1,3})(\$?)(\d*)$/);if(!m)return p;let col=m[2],row=m[4];
+   if(!m[1]&&dc)col=L(Math.max(1,CN(col)+dc));if(row&&!m[3]&&dr)row=String(Math.max(1,+row+dr));return m[1]+col.toUpperCase()+m[3]+row}).join(":");
+  out+=s.slice(last,st)+nb;last=st+body.length}
+ return "="+out+s.slice(last)}
+</script>
+<script>
+/* ================= data dummy (semua nama & NIK fiktif) ================= */
+const MT={TA:"TA",INJ:"PT INCONIS NUSA JAYA",SST:"PT SMARTELCO SOLUSI TEKNOLOGI",SKI:"PT SOLUSI KONVERGEN INDONESIA",ABP:"PT AIR BOX PERSONALIA"};
+// nik, nama, statusNaker, statusKerja, mitra, psa, level, posisi, direktorat, area, branch, bank, norek, namaRek
+const NK=[
+ [905101,"Arif Wicaksono","ACTIVE","PEGAWAI TETAP","TA","Jakarta","V","Officer 3 Payroll","Human Capital","HO","JAKARTA(HO)","MANDIRI",1270011223341,"ARIF WICAKSONO"],
+ [905132,"Bunga Lestari","ACTIVE","PEGAWAI TETAP","TA","Jakarta","IV","Officer 2 Data Mgt","Human Capital","HO","JAKARTA(HO)","BNI",812345670,"BUNGA LESTARI"],
+ [915207,"Cakra Hadinata","ACTIVE","PEGAWAI TETAP","TA","Makassar","V","Head of Service Area","Operation","PAMASUKA","MAKASSAR","BRI",23001094255503,"CAKRA HADINATA"],
+ [925318,"Dinda Maharani","ACTIVE","PKS","TA","Bandung","VI","Korlap Assurance","Operation","JAWA BALI","BANDUNG","BRI",23001098081508,"DINDA MAHARANI"],
+ [935422,"Eka Saputra","ACTIVE","PKS","TA","Medan","VI","Korlap Provisioning","Operation","SUMATERA","MEDAN","BNI",380773453,"EKA SAPUTRA"],
+ [91250019,"Fikri Ramadhan","ACTIVE","PKS","TA","Semarang","VI","Koordinator Pihak Ke 3","Operation","JAWA BALI","SEMARANG","MANDIRI",1350019988776,"FIKRI RAMADHAN"],
+ [91240050,"Galih Pratama","ACTIVE","PKS","TA","Palembang","VI","Officer 3 Business Support","Operation","SUMATERA","PALEMBANG","BRI",69601026089508,"GALIH PRATAMA"],
+ [94250003,"Hana Safitri","ACTIVE","PKS","TA","Jakarta","VI","Officer 3 Finance","Finance","HO","JAKARTA(HO)","BNI",137575746,"HANA SAFITRI"],
+ [18940320,"Irfan Siregar","ACTIVE","KEMITRAAN","INJ","Rantau Prapat","1.1","Helpdesk Provisioning","Operation","SUMATERA","RANTAU PRAPAT","BNI",380773454,"IRFAN SIREGAR"],
+ [18950667,"Joko Purnomo","ACTIVE","KEMITRAAN","ABP","Malang","1.1","Helpdesk Provisioning","Operation","JAWA BALI","MALANG","BRI",23001094278501,"JOKO PURNOMO"],
+ [19710013,"Kartika Pasaribu","ACTIVE","KEMITRAAN","SST","Simalungun","1.1","Helpdesk Provisioning","Operation","SUMATERA","PEMATANG SIANTAR","BNI",137575747,"KARTIKA PASARIBU"],
+ [19910214,"Lia Christina","ACTIVE","KEMITRAAN","SST","Pekanbaru","1.1","Teknisi MO","Operation","SUMATERA","PEKANBARU","BRI",23001101345508,"LIA CHRISTINA"],
+ [20920708,"Made Arpandi","ACTIVE RE HIRE","KEMITRAAN","INJ","Bandar Lampung","1.1","Teknisi B2C","Operation","SUMATERA","LAMPUNG","BNI",912875207,"MADE ARPANDI"],
+ [20971173,"Nanda Darminto","ACTIVE RE HIRE","KEMITRAAN","INJ","Dumai","1.1","Teknisi EOS","Operation","SUMATERA","DUMAI","MANDIRI",1080012233445,"NANDA DARMINTO"],
+ [21950006,"Oki Hafiizh","ACTIVE","KEMITRAAN","SST","Jakarta","2","Officer 3 Service Area","Operation","JABOTABEK","JAKARTA SELATAN","BRI",23001100011508,"OKI HAFIIZH"],
+ [21980047,"Putri Novianti","ACTIVE","KEMITRAAN","ABP","Semarang","1.1","Helpdesk Provisioning","Operation","JAWA BALI","SEMARANG","BRI",8301127597508,"PUTRI NOVIANTI"],
+ [22000060,"Qori Maulana","ACTIVE RE HIRE","KEMITRAAN","ABP","Jakarta","2","Officer 3 Data Mgt","Information Technology","HO","JAKARTA(HO)","BCA",5270112233,"QORI MAULANA"],
+ [22010154,"Rayhan Nur","ACTIVE RE HIRE","KEMITRAAN","INJ","Jakarta","2","Officer 3 Network","Information Technology","HO","JAKARTA(HO)","BNI",812300154,"RAYHAN NUR"],
+ [25010005,"Sari Rifai","ACTIVE","KEMITRAAN","INJ","Surabaya","1.1","Teknisi B2C","Operation","JAWA BALI","SURABAYA","MANDIRI",1420025010005,"SARI RIFAI"],
+ [25990336,"Tegar Safira","ACTIVE","KEMITRAAN","SST","Medan","1.1","Teknisi MO","Operation","SUMATERA","MEDAN","BRI",23001125990336,"TEGAR SAFIRA"],
+ [18930233,"Umar Indriani","ACTIVE","KEMITRAAN","SKI","Makassar","1.1","Helpdesk Provisioning","Operation","PAMASUKA","MAKASSAR","BNI",813504380,"UMAR INDRIANI"],
+ [18990302,"Vina Learichi","ACTIVE","KEMITRAAN","SKI","Pekanbaru","1.1","Helpdesk Provisioning","Operation","SUMATERA","PEKANBARU","BRI",69601026089509,"VINA LEARICHI"],
+];
+// naker baru masuk 16 Nov (aktif di HRMISTA, belum ada di MappingOM, tidak ikut otomatis di payroll)
+const NEWHIRE=[91260066,"Wulan Prameswari","ACTIVE","PKS","TA","Jakarta","VI","Officer 3 HC Operation","Human Capital","HO","JAKARTA(HO)","BNI",812391260,"WULAN PRAMESWARI"];
+// non aktif
+const NONAKT=[
+ [26070359,"Yusuf Hakim","NON ACTIVE","KEMITRAAN","INJ","Padang","1.1","Teknisi B2C","Operation","SUMATERA","PADANG","BRI",23001126070359,"YUSUF HAKIM","2026-10-31","Habis kontrak"],
+ [20941092,"Zaki Diansyah","NON ACTIVE","KEMITRAAN","INJ","Bandar Lampung","1.1","Teknisi B2C","Operation","SUMATERA","LAMPUNG","BNI",912800092,"ZAKI DIANSYAH","2026-10-31","Resign"],
+ [19870065,"Ridwan Mahendra","NON ACTIVE","KEMITRAAN","SST","Kendari","1.1","Teknisi MO","Operation","PAMASUKA","KENDARI","BRI",23001119870065,"RIDWAN MAHENDRA","2026-10-31","Resign"],
+ [896137,"Wahyu Surianto","NON ACTIVE","PEGAWAI TETAP","TA","Balikpapan","IV","Mgr Branch","Operation","KALIMANTAN","BALIKPAPAN","MANDIRI",1490008961370,"WAHYU SURIANTO","2026-10-31","Pensiun"],
+];
+const PENDING_NIK=20941092; // level 2: resign, SK penonaktifan baru diproses
+const PAY_TA=NK.filter(x=>x[4]==="TA").map(x=>x[0]);
+const PAY_KM=NK.filter(x=>x[4]!=="TA").map(x=>x[0]);
+const ADD_TA=91260066, ADD_KM=26070359;
+// salah rekening yang disiapkan untuk level 1
+const BAD_NOREK=21980047, BAD_BANK=18940320;
+const LVNUM=v=>typeof v==="string"&&/^\d+(\.\d+)?$/.test(v)?+v:v;   // level angka sebagai angka
+
+/* ---------- builder file ---------- */
+function rowEmp(x,non){return [x[0],x[1],x[2],x[3],MT[x[4]],non?x[14]:"",x[5],LVNUM(x[6])]}
+const EMP_HEAD=["NIK","NAMA","STATUS NAKER","STATUS KERJA","NAMA MITRA","TGL RESIGN","ID PSA","LEVEL ANGKA"];
+function empAktifRows(){return [EMP_HEAD,...NK.map(x=>rowEmp(x,false)),rowEmp(NEWHIRE,false)]}
+function empNonRows(){return [[...EMP_HEAD,"ALASAN"],...NONAKT.map(x=>[...rowEmp(x,true),x[15]])]}
+const MAP_HEAD=["OBJECT ID","NIK","POSITION NAME","DIREKTORAT","AREA","BRANCH","COST CENTER"];
+function mapRows(){const all=[...NK,...NONAKT];return [MAP_HEAD,...all.map((x,i)=>[50001000+i*7,x[0],x[7],x[8],x[9],x[10],"TA0"+(i%9+1)+"A0"+(i%7+1)])]}
+function payList(status){const ids=status==="TA"?PAY_TA:PAY_KM;return ids}
+function empNorekRows(){ // file PIC data naker: Employee Non Telkom 2026
+ return [["NIK","NAMA","BANK","NO REKENING","NAMA DI REKENING"],...[...NK,NEWHIRE].map(x=>[x[0],x[1],x[11],x[12],x[13]])]}
+function dbNorek(){ // hasil query master_employee (nomor rekening tersimpan sebagai teks)
+ return [...NK,NEWHIRE].map(x=>{let bank=x[11],no=x[12];if(x[0]===BAD_NOREK)no=no+7;if(x[0]===BAD_BANK)bank="BRI";return [x[0],x[13],bank,String(no)]})}
+function expectedWS(nik){const a=[...NK,NEWHIRE].find(x=>x[0]===nik),n=NONAKT.find(x=>x[0]===nik);const x=a||n;if(!x)return null;
+ const inMap=nik!==NEWHIRE[0];
+ return {B:x[1],C:x[2],D:x[3],E:MT[x[4]],F:n?x[14]:"",G:LVNUM(x[6]),H:inMap?x[7]:"#N/A",I:inMap?x[8]:"#N/A",J:inMap?x[9]:"#N/A",K:inMap?x[10]:"#N/A"}}
+function hrPerson(nik){const a=[...NK,NEWHIRE].find(x=>x[0]===nik),n=NONAKT.find(x=>x[0]===nik);return a?{x:a,non:false}:n?{x:n,non:true}:null}
+</script>
+<script>
+/* ================= state ================= */
+const G={vpn:false,wins:[],z:10,focus:null,
+ np:{login:false,page:"home",rows:[],modal:null,form:{sk:"",bl:"",th:"",jp:""},uploads:{},dl:{}},
+ hr:{page:"home",q:"",det:null},
+ tg:{chat:"team",read:{}},
+ db:{ran:false,exp:false,sql:""},
+ lv:0,done:{},err:0,hints:0,stepDone:{},ans:{},pendingDone:false,l2wait:false,score:0,lvErr:{},lvHint:{},started:false};
+const LS="sim-payroll-a-v1";
+
+/* ================= file system ================= */
+let FS=null;
+function dir(name,kids){const d={id:uid(),name,kind:"dir",kids:[],parent:null};(kids||[]).forEach(k=>add(d,k));return d}
+function file(name,o){return Object.assign({id:uid(),name,kind:"file",parent:null},o||{})}
+function add(d,n){n.parent=d;d.kids.push(n);return n}
+function pathOf(n){const a=[];while(n&&n.parent){a.unshift(n.name);n=n.parent}return a.join("/")}
+function byPath(p){let n=FS;for(const part of p.split("/").filter(Boolean)){n=(n.kids||[]).find(k=>k.name.toLowerCase()===part.toLowerCase());if(!n)return null}return n}
+function ext(n){const m=n.name.match(/\.([a-z0-9]+)$/i);return m?m[1].toLowerCase():""}
+function walk(n,f){f(n);(n.kids||[]).forEach(k=>walk(k,f))}
+function findFile(pred){let r=null;walk(FS,n=>{if(!r&&n.kind==="file"&&pred(n))r=n});return r}
+function filesIn(p){const d=byPath(p);return d?d.kids.filter(k=>k.kind==="file"):[]}
+function wbOf(n){return n&&n.wb?WBS.get(n.wb):null}
+function uniqueName(d,name){if(!d.kids.some(k=>k.name.toLowerCase()===name.toLowerCase()))return name;const m=name.match(/^(.*?)(\.[^.]+)?$/);let i=1;while(d.kids.some(k=>k.name.toLowerCase()===(m[1]+" ("+i+")"+(m[2]||"")).toLowerCase()))i++;return m[1]+" ("+i+")"+(m[2]||"")}
+function newXFile(d,name,wb,o){const n=add(d,file(uniqueName(d,name),Object.assign({wb:wb?wb.id:null,mod:"Hari ini, "+nowT()},o||{})));if(wb){wb.file=n.id;wb.name=n.name}return n}
+function nowT(){const d=new Date();return String(d.getHours()).padStart(2,"0")+"."+String(d.getMinutes()).padStart(2,"0")}
+const NOV="Dokumen/PAYROLL/NON TELKOM november",OKT="Dokumen/PAYROLL/NON TELKOM oktober";
+
+function buildFS(){
+ FS=dir("",[dir("Unduhan"),dir("Desktop"),dir("Dokumen",[
+  dir("Bahan",[dir("Rekening Mitra (PIC Data Naker)"),dir("BPJS Mitra (PIC Data Naker)"),dir("Koperasi (PIC Koperasi)")]),
+  dir("PAYROLL",[
+   dir("NON TELKOM oktober",[dir("_FINAL"),dir("_inputan",[dir("ta"),dir("mitra")]),dir("BA"),dir("BPJS"),dir("employee"),dir("GAJI"),dir("ins performansi"),dir("koperasi"),dir("lembur"),dir("pajak"),dir("PBS"),dir("REKENING"),dir("tgr"),dir("zakat")]),
+   dir("NON TELKOM november",[dir("_inputan",[dir("ta"),dir("mitra")]),dir("BA"),dir("BPJS"),dir("employee"),dir("ins performansi"),dir("koperasi"),dir("lembur"),dir("pajak"),dir("PBS"),dir("REKENING"),dir("tgr"),dir("zakat")])])])]);
+ // file PIC data naker
+ const e=mkWB("Employee Non Telkom 2026.xlsx",[["Sheet1",empNorekRows(),{hdr:1,w:{1:80,2:150,3:70,4:130,5:170}}]]);
+ newXFile(byPath("Dokumen/Bahan/Rekening Mitra (PIC Data Naker)"),e.name,e,{mod:"17 Nov 2026, 16.10"});
+ // Master Oktober (nilai saja)
+ const okt=[...NK.filter(x=>x[0]!==NEWHIRE[0]),...NONAKT];
+ const act=x=>[x[0],x[1],"ACTIVE",...x.slice(3)];
+ const wsRows=[[1,2,3,4,5,6,8,2,3,4,5],["NIK","NAMA","STATUS NAKER","STATUS KERJA","nama mitra","TGL RESIGN","LEVEL ANGKA","POSISI","Direktorat","AREA","BRANCH"],
+  ...okt.map(x=>[x[0],x[1],x[2]==="NON ACTIVE"?"ACTIVE":x[2],x[3],MT[x[4]],0,LVNUM(x[6]),x[7],x[8],x[9],x[10]])];
+ const sty={};for(let c=2;c<=7;c++)sty[A1(2,c)]="or";for(let c=8;c<=11;c++)sty[A1(2,c)]="ye";sty.A2="hdr";for(let c=1;c<=11;c++)sty[A1(1,c)]="num1";
+ const OLD=[880001,"Budi Hartono","NON ACTIVE","KEMITRAAN","SST","Kendari","1.1","Teknisi MO","Operation","PAMASUKA","KENDARI","BRI",1,"","2026-08-31","Resign"];
+ const mo=mkWB("Master Payroll Non Telkom Oktober 2026.xlsx",[["Worksheet",wsRows,{sty,w:{1:80,2:150,3:105,4:115,5:200,6:90,7:85,8:170,9:120,10:95,11:130}}],
+  ["Employee non telkom - AKTIF",[EMP_HEAD,...okt.map(x=>rowEmp(act(x),false))],{hdr:1,w:{2:150,4:110,5:200}}],["Employee non telkom - Non Aktif",[[...EMP_HEAD,"ALASAN"],[...rowEmp(OLD,true),"Resign"]],{hdr:1,w:{2:150,4:110,5:200}}]]);
+ mo.sheets[0].frz=2;
+ newXFile(byPath(OKT),mo.name,mo,{mod:"20 Okt 2026, 21.03"});
+ const pl=(name,ids,sk)=>{const w=mkWB(name,[["Sheet1",[["NO","NIK","NAMA","STATUS KERJA","BULAN","TAHUN"],...ids.map((n,i)=>{const p=hrPerson(n);return [i+1,n,p?p.x[1]:"",sk,10,2026]})],{hdr:1}]]);return w};
+ newXFile(byPath(OKT),"data_payroll_list_2026-10-18 08_19_31pm.xlsx",pl("x",[...PAY_TA],"TELKOM AKSES"),{mod:"18 Okt 2026, 21.23"});
+ newXFile(byPath(OKT),"data_payroll_list_2026-10-18 08_20_03pm.xlsx",pl("y",[...PAY_KM,PENDING_NIK],"KEMITRAAN"),{mod:"18 Okt 2026, 21.24"});
+}
+
+/* ================= window manager ================= */
+const APPS={};   // name -> {title(w), render(w,el), w,h, cls}
+function openWin(app,opt){opt=opt||{};let w=opt.key?G.wins.find(x=>x.key===opt.key):(APPS[app].single?G.wins.find(x=>x.app===app):null);
+ if(w){w.min=false;front(w);if(opt.on)opt.on(w);drawWin(w);return w}
+ const n=G.wins.length,a=APPS[app];w=Object.assign({id:uid(),app,x:opt.x??(60+n*28)%400+40,y:opt.y??(50+n*24)%200+40,w:opt.w||a.w,h:opt.h||a.h,z:++G.z,min:false},opt);
+ G.wins.push(w);const el=document.createElement("div");el.className="win "+(a.cls||"");el.id="w"+w.id;$("wins").appendChild(el);
+ if(a.init)a.init(w);drawWin(w);front(w);dock();return w}
+function front(w){w.z=++G.z;G.focus=w.id;G.wins.forEach(x=>{const el=$("w"+x.id);if(el)el.style.zIndex=x.z});$("appname").textContent=APPS[w.app].label||w.app}
+function closeWin(w){const el=$("w"+w.id);el&&el.remove();G.wins=G.wins.filter(x=>x!==w);if(APPS[w.app].onClose)APPS[w.app].onClose(w);dock();const t=topWin();$("appname").textContent=t?APPS[t.app].label:"Finder";G.focus=t?t.id:null}
+function topWin(){return G.wins.filter(w=>!w.min).sort((a,b)=>b.z-a.z)[0]||null}
+function drawWin(w){const el=$("w"+w.id);if(!el)return;const a=APPS[w.app];el.className="win "+(typeof a.cls==="function"?a.cls(w):a.cls||"")+(w.min?" min":"");
+ Object.assign(el.style,{left:w.x+"px",top:w.y+"px",width:w.w+"px",height:w.h+"px",zIndex:w.z});
+ const keep={};el.querySelectorAll("[data-keep]").forEach(x=>keep[x.dataset.keep]=[x.scrollTop,x.scrollLeft]);
+ a.render(w,el);
+ el.querySelectorAll("[data-keep]").forEach(x=>{const k=keep[x.dataset.keep];if(k){x.scrollTop=k[0];x.scrollLeft=k[1]}})}
+function redraw(app){G.wins.filter(w=>!app||w.app===app).forEach(drawWin)}
+function tb(w,title,extra){return `<div class="tbar" data-drag="${w.id}"><div class="tl"><i data-a="wclose" data-w="${w.id}"></i><i data-a="wmin" data-w="${w.id}"></i><i data-a="wmax" data-w="${w.id}"></i></div>${extra||""}<span class="tt">${esc(title)}</span></div>`}
+
+/* drag windows */
+let DRAG=null;const SC=()=>+($("stage").dataset.s||1);
+document.addEventListener("mousedown",e=>{const we=e.target.closest(".win");if(we){const w=G.wins.find(x=>"w"+x.id===we.id);if(w&&G.focus!==w.id)front(w)}
+ const t=e.target.closest("[data-drag]");if(t&&!e.target.closest("[data-a]")&&!e.target.closest(".ctab")){const w=G.wins.find(x=>x.id==t.dataset.drag);DRAG={w,x:e.clientX,y:e.clientY,ox:w.x,oy:w.y};e.preventDefault()}
+ if(!e.target.closest(".ctx"))closeCtx();if(!e.target.closest(".pop")&&!e.target.closest("#vpnBtn"))document.querySelectorAll(".pop").forEach(p=>p.remove())},true);
+document.addEventListener("mousemove",e=>{if(!DRAG)return;const s=SC();DRAG.w.x=Math.max(-200,Math.min(1500,DRAG.ox+(e.clientX-DRAG.x)/s));DRAG.w.y=Math.max(26,Math.min(900,DRAG.oy+(e.clientY-DRAG.y)/s));const el=$("w"+DRAG.w.id);el.style.left=DRAG.w.x+"px";el.style.top=DRAG.w.y+"px"});
+document.addEventListener("mouseup",()=>{DRAG=null});
+
+/* ================= delegated actions ================= */
+const ACT={};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t)return;const f=ACT[t.dataset.a];if(f){f(t,e);}});
+document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-d]");if(!t)return;const f=ACT[t.dataset.d];if(f)f(t,e)});
+document.addEventListener("contextmenu",e=>{const t=e.target.closest("[data-c]");if(!t)return;e.preventDefault();const f=ACT[t.dataset.c];if(f)f(t,e)});
+const W=t=>G.wins.find(x=>x.id==(t.dataset.w||t.closest(".win").id.slice(1)));
+ACT.wclose=t=>{closeWin(W(t))};ACT.wmin=t=>{const w=W(t);w.min=true;drawWin(w);dock()};
+ACT.wmax=t=>{const w=W(t);if(w.big){Object.assign(w,w.big);w.big=null}else{w.big={x:w.x,y:w.y,w:w.w,h:w.h};Object.assign(w,{x:6,y:30,w:G.hud?1170:1588,h:876})}drawWin(w)};
+
+/* ================= toast / modal / ctx / dialogs ================= */
+let TT=0;function toast(m,bad){const t=$("toast");t.innerHTML=m;t.className=bad?"bad":"";t.style.display="block";clearTimeout(TT);TT=setTimeout(()=>t.style.display="none",bad?4200:3000)}
+function modal(h){$("mcard").innerHTML=h;$("modal").classList.add("on")}function unmodal(){$("modal").classList.remove("on")}
+ACT.unmodal=()=>unmodal();
+function pt(e){const r=$("stage").getBoundingClientRect(),s=SC();return {x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s}}
+function ctx(e,items){closeCtx();const p=pt(e),d=document.createElement("div");d.className="ctx";d.id="ctx";d.style.left=Math.min(p.x,1380)+"px";d.style.top=Math.min(p.y,800)+"px";
+ d.innerHTML=items.map((it,i)=>it==="-"?"<hr>":`<div class="${it.dis?"dis":""}" data-a="ctxi" data-i="${i}">${esc(it.t)}</div>`).join("");d._items=items;$("stage").appendChild(d)}
+function closeCtx(){const c=$("ctx");c&&c.remove()}
+ACT.ctxi=t=>{const it=$("ctx")._items[+t.dataset.i];closeCtx();it.f&&it.f()};
+let DLG=null;
+function dialog(h,onok){const d=document.createElement("div");d.className="dlg";d.id="dlg";d.innerHTML=`<div class="box">${h}</div>`;$("stage").appendChild(d);DLG={onok};
+ const i=d.querySelector("input[type=text]");if(i){i.focus();i.select()}}
+function undlg(){const d=$("dlg");d&&d.remove();DLG=null}
+ACT.dlgcancel=()=>undlg();ACT.dlgok=()=>{if(DLG&&DLG.onok){const r=DLG.onok($("dlg"));if(r!==false)undlg()}};
+function treeHTML(sel,onlyDirs,filt){let h="";const rec=(n,dep)=>{if(n!==FS){if(n.kind==="dir"||!onlyDirs){if(n.kind==="file"&&filt&&!filt(n))return;
+   h+=`<div data-a="dlgpick" data-id="${n.id}" class="${n.id===sel?"sel":""}" style="padding-left:${10+dep*16}px">${n.kind==="dir"?'<span class="ico fold"></span>':fico(n)}${esc(n.name)}</div>`}}
+  (n.kids||[]).forEach(k=>rec(k,n===FS?0:dep+1))};rec(FS,0);return h}
+ACT.dlgpick=t=>{document.querySelectorAll("#dlg .tree div").forEach(x=>x.classList.remove("sel"));t.classList.add("sel");$("dlg").dataset.pick=t.dataset.id};
+function nodeById(id){let r=null;walk(FS,n=>{if(n.id==id)r=n});return r}
+function fico(n){const e=ext(n);return e==="xlsx"?'<span class="ico x">X</span>':e==="xls"?'<span class="ico xls">X</span>':e==="pdf"?'<span class="ico pdf">PDF</span>':e==="sql"?'<span class="ico sql">SQL</span>':'<span class="ico rar">·</span>'}
+/* save-as dialog */
+function saveAsDlg(wb,defDir,cb){const d0=defDir||(wb.file?nodeById(wb.file).parent:byPath("Dokumen"));
+ const nm=wb.name.replace(/\.(xlsx|xls)$/i,"");
+ dialog(`<h4>Simpan Sebagai</h4><div class="row"><span>Simpan Sebagai:</span><input type="text" id="sanm" value="${esc(nm)}"></div>
+ <div class="row"><span>Format File:</span><select id="safmt"><option value="xlsx">Buku Kerja Excel (.xlsx)</option><option value="xls">Buku Kerja Excel 97-2004 (.xls)</option><option value="csv">CSV UTF-8 (.csv)</option></select></div>
+ <div class="row"><span>Lokasi:</span><div class="tree" style="flex:1">${treeHTML(d0.id,true)}</div></div>
+ <div class="bt"><button class="mbtn" data-a="dlgcancel">Batal</button><button class="mbtn pri" data-a="dlgok">Simpan</button></div>`,dl=>{
+  const name=dl.querySelector("#sanm").value.trim(),fm=dl.querySelector("#safmt").value,pid=dl.dataset.pick||d0.id,dd=nodeById(pid);
+  if(!name){toast("Nama file belum diisi.",1);return false}if(!dd||dd.kind!=="dir"){toast("Pilih folder tujuan.",1);return false}
+  const full=name.replace(/\.(xlsx|xls|csv)$/i,"")+"."+fm;cb(dd,full,fm)});$("dlg").dataset.pick=d0.id}
+/* file picker (upload) */
+function pickFile(title,cb,filt){dialog(`<h4>${esc(title)}</h4><div class="tree" style="height:300px">${treeHTML(null,false,filt)}</div>
+ <div class="bt"><button class="mbtn" data-a="dlgcancel">Batal</button><button class="mbtn pri" data-a="dlgok">Buka</button></div>`,dl=>{const n=nodeById(dl.dataset.pick);if(!n||n.kind!=="file"){toast("Pilih sebuah file.",1);return false}cb(n)})}
+
+/* ================= dock & menubar ================= */
+const DOCK=[["finder","☺","Finder","linear-gradient(#5ac8fa,#1a73e8)"],["chrome","◉","Chrome","#fff;color:#4285f4"],["telegram","✈","Telegram","#2aabee"],["excel","X","Excel","#1e6e42"],["wps","W","WPS Office","#c0392b"],["dbeaver","🦫","DBeaver","#7b5a3c"],["hud","★","Papan Misi","#ffb547;color:#1b1400"]];
+function dock(){$("dock").innerHTML=DOCK.map(([a,i,l,bg])=>{const open=a==="hud"?G.hud:G.wins.some(w=>w.app===a||(a==="excel"&&w.app==="xl"&&!w.wps)||(a==="wps"&&w.app==="xl"&&w.wps));
+ const badge=a==="telegram"?unreadCount():0;return `<button class="ic ${open?"open":""}" style="background:${bg}" data-a="dock" data-app="${a}">${i}<small>${l}</small><span class="dot"></span><span class="badge ${badge?"on":""}">${badge}</span></button>`}).join("")}
+ACT.dock=t=>{const a=t.dataset.app;if(a==="hud"){G.hud=!G.hud;hud();dock();return}
+ if(a==="excel"||a==="wps"){const w=G.wins.filter(x=>x.app==="xl"&&(!!x.wps===(a==="wps"))).sort((p,q)=>q.z-p.z)[0];if(w){w.min=false;front(w);drawWin(w)}else if(a==="excel")newBook();else toast("Buka file .xls dari Finder → klik kanan → Buka Dengan → WPS Office.");return}
+ openWin(a)};
+ACT.vpn=()=>{};
+$("vpnBtn").onclick=e=>{document.querySelectorAll(".pop").forEach(p=>p.remove());const p=document.createElement("div");p.className="pop";p.style.right="200px";p.style.top="30px";p.style.width="260px";
+ p.innerHTML=`<b>VPN Kantor</b><div style="margin:8px 0;color:#555;font-size:12px">Status: ${G.vpn?'<b style="color:#1a8f3c">Terhubung</b>':"Tidak terhubung"}</div>
+ <button class="mbtn ${G.vpn?"":"pri"}" data-a="vpntog">${G.vpn?"Putuskan":"Hubungkan"}</button><div style="font-size:11px;color:#888;margin-top:8px">Akun & password VPN minta ke PIC IT. Tidak ditulis di simulasi.</div>`;$("stage").appendChild(p)};
+ACT.vpntog=()=>{G.vpn=!G.vpn;$("vdot").classList.toggle("on",G.vpn);document.querySelectorAll(".pop").forEach(p=>p.remove());toast(G.vpn?"VPN terhubung.":"VPN diputus.");redraw("chrome");tick()};
+
+/* ================= Finder ================= */
+APPS.finder={label:"Finder",w:860,h:520,cls:"",init:w=>{w.cur=w.cur||NOV;w.sel=null},
+ render(w,el){const d=byPath(w.cur)||FS;const fav=[["Unduhan","Unduhan"],["Desktop","Desktop"],["Dokumen","Dokumen"],["Bahan","Dokumen/Bahan"],["PAYROLL","Dokumen/PAYROLL"],["NON TELKOM oktober",OKT],["NON TELKOM november",NOV]];
+  const kids=[...d.kids].sort((a,b)=>(a.kind===b.kind?a.name.localeCompare(b.name):a.kind==="dir"?-1:1));
+  el.innerHTML=tb(w,d.name||"Macintosh HD")+`<div class="finder"><div class="fside"><h6>Favorit</h6>${fav.map(([n,p])=>`<div class="${w.cur===p?"sel":""}" data-a="fgo" data-p="${esc(p)}">${p.includes("/")||p==="Dokumen"?"📁":"⬇"} ${esc(n)}</div>`).join("")}
+  <h6>Lokasi</h6><div>☁ iCloud Drive</div><div>💽 Macintosh HD</div></div>
+  <div class="fmain"><div class="fhead"><button data-a="fup" title="Kembali">‹</button><span>${esc(d.name||"Macintosh HD")}</span><span class="gray" style="font-weight:400;font-size:11.5px;margin-left:auto">${esc(w.cur)}</span></div>
+  <div class="flist" data-keep="fl" data-c="fbg" data-w="${w.id}"><div class="frow fhrow"><span>Nama</span><span>Tanggal Dimodifikasi</span><span>Ukuran</span><span>Jenis</span></div>
+  ${kids.map(k=>`<div class="frow ${w.sel===k.id?"sel":""}" data-a="fsel" data-d="fopen" data-c="fctx" data-id="${k.id}" data-w="${w.id}"><span>${k.kind==="dir"?'<span class="ico fold"></span>':fico(k)}${esc(k.name)}</span><span class="gray">${esc(k.mod||"--")}</span><span>${k.kind==="dir"?"--":k.size||"24 KB"}</span><span class="gray">${k.kind==="dir"?"Folder":ext(k)==="pdf"?"PDF":"Spreadsheet"}</span></div>`).join("")||'<div style="padding:30px;color:#aaa;text-align:center">Folder kosong</div>'}
+  </div><div class="fstat">${kids.length} item · klik kanan untuk Salin / Tempel / Ubah Nama / Pindahkan</div></div></div>`}};
+ACT.fgo=t=>{const w=W(t);w.cur=t.dataset.p;w.sel=null;drawWin(w)};
+ACT.fup=t=>{const w=W(t);const d=byPath(w.cur);if(d&&d.parent&&d.parent!==FS){w.cur=pathOf(d.parent)}drawWin(w)};
+ACT.fsel=t=>{const w=W(t);w.sel=+t.dataset.id;drawWin(w)};
+ACT.fopen=t=>{const w=W(t),n=nodeById(t.dataset.id);if(n.kind==="dir"){w.cur=pathOf(n);w.sel=null;drawWin(w)}else openFile(n)};
+let FCLIP=null;
+ACT.fctx=(t,e)=>{const w=W(t),n=nodeById(t.dataset.id);w.sel=n.id;drawWin(w);
+ const it=[{t:"Buka",f:()=>n.kind==="dir"?(w.cur=pathOf(n),drawWin(w)):openFile(n)}];
+ if(n.kind==="file"&&/xlsx?$/.test(ext(n)))it.push({t:"Buka Dengan → Microsoft Excel",f:()=>openFile(n,"excel")},{t:"Buka Dengan → WPS Office",f:()=>openFile(n,"wps")});
+ it.push("-",{t:"Salin",f:()=>{FCLIP={id:n.id,cut:false};toast(`"${n.name}" disalin. Buka folder tujuan, klik kanan → Tempel.`)}},{t:"Potong (untuk pindah)",f:()=>{FCLIP={id:n.id,cut:true};toast(`"${n.name}" siap dipindah. Buka folder tujuan, klik kanan → Tempel.`)}},
+  {t:"Tempel Item",dis:!FCLIP,f:()=>pasteFile(w,n.kind==="dir"?n:byPath(w.cur))},{t:"Pindahkan ke…",f:()=>moveDlg(n)},"-",{t:"Ubah Nama",f:()=>renameDlg(n)},{t:"Duplikatkan",f:()=>{const c=dupNode(n,n.parent);toast(`Dibuat: ${c.name}`);redraw("finder");tick()}});
+ ctx(e,it)};
+ACT.fbg=(t,e)=>{if(e.target.closest(".frow:not(.fhrow)"))return;const w=W(t);ctx(e,[{t:"Tempel Item",dis:!FCLIP,f:()=>pasteFile(w,byPath(w.cur))},{t:"Folder Baru",f:()=>{add(byPath(w.cur),dir(uniqueName(byPath(w.cur),"folder tanpa judul")));redraw("finder")}}])};
+function dupNode(n,dest,name){if(n.kind==="dir"){const d=add(dest,dir(uniqueName(dest,name||n.name)));n.kids.forEach(k=>dupNode(k,d));return d}
+ const wb=wbOf(n);const nm=uniqueName(dest,name||n.name);const c=newXFile(dest,nm,wb?cloneWB(wb,nm):null,{size:n.size});return c}
+function pasteFile(w,dest){if(!FCLIP)return;const n=nodeById(FCLIP.id);if(!n){FCLIP=null;return}
+ if(FCLIP.cut){if(dest.kids.some(k=>k.name.toLowerCase()===n.name.toLowerCase())&&n.parent!==dest){toast("Sudah ada file dengan nama sama di folder ini.",1);return}n.parent.kids=n.parent.kids.filter(k=>k!==n);add(dest,n);FCLIP=null;toast(`Dipindah ke ${dest.name}.`)}
+ else{const c=dupNode(n,dest);toast(`Ditempel: ${c.name}`)}redraw("finder");tick()}
+function moveDlg(n){dialog(`<h4>Pindahkan "${esc(n.name)}" ke…</h4><div class="tree">${treeHTML(n.parent.id,true)}</div><div class="bt"><button class="mbtn" data-a="dlgcancel">Batal</button><button class="mbtn pri" data-a="dlgok">Pindahkan</button></div>`,dl=>{
+ const d=nodeById(dl.dataset.pick);if(!d||d.kind!=="dir")return false;if(d===n.parent)return;n.parent.kids=n.parent.kids.filter(k=>k!==n);n.name=uniqueName(d,n.name);add(d,n);const wb=wbOf(n);if(wb)wb.name=n.name;toast(`Dipindah ke ${d.name}.`);redraw("finder");tick()})}
+function renameDlg(n){dialog(`<h4>Ubah Nama</h4><div class="row"><span>Nama baru:</span><input type="text" id="rnm" value="${esc(n.name)}"></div><div class="bt"><button class="mbtn" data-a="dlgcancel">Batal</button><button class="mbtn pri" data-a="dlgok">Ubah Nama</button></div>`,dl=>{
+ const v=dl.querySelector("#rnm").value.trim();if(!v)return false;if(n.parent.kids.some(k=>k!==n&&k.name.toLowerCase()===v.toLowerCase())){toast("Nama itu sudah dipakai di folder ini.",1);return false}
+ n.name=v;const wb=wbOf(n);if(wb)wb.name=v;redraw();tick()})}
+function openFile(n,how){const e=ext(n);if(e==="pdf"){toast("Pratinjau PDF tidak dipakai di kiriman ini.");return}
+ if(e==="xls"&&!how){ctxAt(n);return}
+ const wb=wbOf(n);if(!wb){toast("File ini tidak bisa dibuka.",1);return}
+ if(e==="xls"&&how==="excel"){if(!wb.warned){wb.warned=1;toast("⚠ Excel: format & ekstensi file tidak cocok. Kolom LEVEL ANGKA terbaca sebagai teks. Sebaiknya buka dengan WPS lalu Simpan Sebagai .xlsx.",1)}openBook(wb,false,true);return}
+ openBook(wb,how==="wps"||(e==="xls"&&how==="wps"))}
+function ctxAt(n){dialog(`<h4>Buka "${esc(n.name)}" dengan…</h4><p style="font-size:12.5px;color:#555;margin-bottom:10px">File .xls hasil download HRMISTA.</p><div class="bt" style="justify-content:flex-start"><button class="mbtn" data-a="openwith" data-id="${n.id}" data-h="excel">Microsoft Excel</button><button class="mbtn pri" data-a="openwith" data-id="${n.id}" data-h="wps">WPS Office</button><button class="mbtn" data-a="dlgcancel" style="margin-left:auto">Batal</button></div>`)}
+ACT.openwith=t=>{const n=nodeById(t.dataset.id);undlg();openFile(n,t.dataset.h)};
+</script>
+<script>
+/* ================= Excel / WPS ================= */
+let XCLIP=null;            // {sh,r1,c1,r2,c2,data}
+let XED=null;              // {w,r,c,sh}  editing session
+let XPT=null;              // point-mode inserted range {w,s,e} (positions in fx)
+let XSEL=null;             // drag-select state
+const UNDO=[];
+function newBook(){const wb=mkWB("Buku1.xlsx",[["Sheet1"]]);wb.unsaved=true;let i=1;while([...WBS.values()].some(x=>x!==wb&&x.name==="Buku"+i+".xlsx"&&!x.dead))i++;wb.name="Buku"+i+".xlsx";openBook(wb,false)}
+function openBook(wb,wps,textify){if(textify&&!wb.textified){wb.textified=1;wb.sheets.forEach(sh=>{for(let r=2;r<=sh.nr;r++){const h=String(sh.cells[A1(1,8)]||"");if(/LEVEL/i.test(h)){const v=sh.cells[A1(r,8)];if(typeof v==="number")sh.cells[A1(r,8)]=String(v)}}});dirty()}
+ const k="xl"+wb.id+(wps?"w":"");openWin("xl",{key:k,wb:wb.id,wps:!!wps,x:30+(G.wins.length*30)%300,y:40+(G.wins.length*22)%160,w:1120,h:620});tick()}
+APPS.xl={label:"Excel",w:1120,h:620,cls:w=>"xl"+(w.wps?" wps":""),init(w){w.sel={r:1,c:1,r2:1,c2:1};w.view={}},
+ onClose(w){if(XED&&XED.w===w)XED=null;const wb=WBS.get(w.wb);if(wb&&wb.unsaved&&!wb.file){wb.dead=true}},
+ render(w,el){const wb=WBS.get(w.wb);if(!wb){el.innerHTML=tb(w,"(file ditutup)");return}w.wps&&(APPS.xl.label="WPS Office");const sh=wb.sheets[wb.act];
+  el.innerHTML=tb(w,(w.wps?"WPS Office — ":"")+wb.name+(wb.unsaved?" (belum disimpan)":""),`<span style="font-size:12px;opacity:.85">${w.wps?"":"Simpan Otomatis ◯"}</span>`)+
+  `<div class="ribtabs"><span data-a="xfile" data-w="${w.id}">File</span><span class="on">Beranda</span><span>Sisipkan</span><span>Rumus</span><span>Data</span><span>Tampilan</span></div>
+  <div class="ribbon">
+   <button class="rb" data-a="xcmd" data-k="paste" data-w="${w.id}"><b>📋</b>Tempel</button>
+   <button class="rb" data-a="xcmd" data-k="pasteval" data-w="${w.id}"><b>123</b>Tempel Nilai</button>
+   <button class="rb" data-a="xcmd" data-k="copy" data-w="${w.id}"><b>⧉</b>Salin</button><div class="rsep"></div>
+   <button class="rb" data-a="xcmd" data-k="filldown" data-w="${w.id}"><b>⇣</b>Isi ke Bawah</button>
+   <button class="rb" data-a="xcmd" data-k="tonum" data-w="${w.id}"><b>⚠→1</b>Konversi ke Angka</button>
+   <button class="rb" data-a="xcmd" data-k="clear" data-w="${w.id}"><b>⌫</b>Hapus Isi</button>
+   <button class="rb" data-a="xcmd" data-k="delrows" data-w="${w.id}"><b>⊟</b>Hapus Baris</button><div class="rsep"></div>
+   <button class="rb" data-a="xcmd" data-k="undo" data-w="${w.id}"><b>↶</b>Urungkan</button>
+   <button class="rb" data-a="xcmd" data-k="saveas" data-w="${w.id}"><b>💾</b>Simpan Sebagai</button>
+   <button class="rb" data-a="xcmd" data-k="newbook" data-w="${w.id}"><b>＋</b>Buku Baru</button>
+   <span style="margin-left:auto;font-size:11px;color:#777;max-width:250px;line-height:1.35">Ctrl+C / Ctrl+V · klik kanan = menu · klik dua kali kotak kecil di pojok sel = isi ke bawah</span>
+  </div>
+  <div class="fbar"><span class="nm" id="xnm${w.id}"></span><span class="fx">fx</span><input id="xfx${w.id}" spellcheck="false" autocomplete="off"></div>
+  <div class="gridwrap" id="xg${w.id}" data-keep="g"></div>
+  <div class="tabs" id="xt${w.id}"></div><div class="status" id="xs${w.id}"></div>`;
+  const fx=$("xfx"+w.id);fx.addEventListener("input",()=>{if(!XED||XED.w!==w)beginEdit(w,fx.value,true);XPT=null;xGrid(w);xTip(w)});
+  fx.addEventListener("focus",()=>{if(!XED||XED.w!==w){const sh2=WBS.get(w.wb).sheets[WBS.get(w.wb).act];beginEdit(w,rawStr(sh2.cells[A1(w.sel.r,w.sel.c)]),true)}});
+  fx.addEventListener("keydown",e=>xKeyEdit(w,e));fx.addEventListener("click",()=>{XPT=null;xTip(w)});
+  xGrid(w);xTabs(w);xStatus(w);xFbar(w)}};
+APPS.xl.single=false;
+const rawStr=v=>v===undefined||v===null?"":isE(v)?v.err:typeof v==="boolean"?(v?"TRUE":"FALSE"):String(v);
+function xSheet(w){const wb=WBS.get(w.wb);return wb.sheets[wb.act]}
+function disp(v){if(v===null)return "";if(isE(v))return v.err;if(typeof v==="boolean")return v?"TRUE":"FALSE";if(typeof v==="number")return Number.isInteger(v)?String(v):String(+v.toFixed(6));return String(v)}
+function xFbar(w){const sh=xSheet(w),fx=$("xfx"+w.id);if(!fx)return;const s=w.sel;$("xnm"+w.id).textContent=A1(s.r,s.c)+(s.r2!==s.r||s.c2!==s.c?":"+A1(s.r2,s.c2):"");
+ if(!(XED&&XED.w===w))fx.value=rawStr(sh.cells[A1(s.r,s.c)])}
+function xTabs(w){const wb=WBS.get(w.wb);$("xt"+w.id).innerHTML=wb.sheets.map((s,i)=>`<span class="${i===wb.act?"on":""}" data-a="xtab" data-i="${i}" data-w="${w.id}">${esc(s.name)}</span>`).join("")+`<span data-a="xtabadd" data-w="${w.id}" title="Sheet baru">＋</span>`}
+function xStatus(w){const sh=xSheet(w),s=norm(w.sel);let n=0,sum=0,cnt=0;for(let r=s.r1;r<=s.r2&&r<=Math.max(sh.nr,s.r1);r++)for(let c=s.c1;c<=s.c2;c++){const v=cv(sh,r,c);if(v!==null){cnt++;if(typeof v==="number"){n++;sum+=v}}}
+ const many=s.r1!==s.r2||s.c1!==s.c2;$("xs"+w.id).innerHTML=`<span>${XED&&XED.w===w?"Edit":"Siap"}</span>${many?`<span style="margin-left:auto">Rata-rata: ${n?disp(+(sum/n).toFixed(4)):0}</span><span>Hitung: ${cnt}</span><span>Jumlah: ${disp(sum)}</span>`:""}`}
+const norm=s=>({r1:Math.min(s.r,s.r2),r2:Math.max(s.r,s.r2),c1:Math.min(s.c,s.c2),c2:Math.max(s.c,s.c2)});
+function xGrid(w){const sh=xSheet(w),g=$("xg"+w.id);if(!g)return;const s=norm(w.sel);
+ const NR=Math.max(sh.nr+25,40),NC=Math.min(Math.max(sh.nc+4,14),40);
+ const ed=XED&&XED.w===w&&XED.sh===sh,pt=XED&&XED.pt&&XED.pt.sh===sh?XED.pt:null,cp=XCLIP&&XCLIP.sh===sh?XCLIP:null;
+ let h=`<table class="g"><colgroup><col style="width:40px">`;for(let c=1;c<=NC;c++)h+=`<col style="width:${sh.w[c]||86}px">`;h+=`</colgroup><tr><th class="rh corner" data-xc="all">◢</th>`;
+ for(let c=1;c<=NC;c++)h+=`<th data-xc="${c}" class="${c>=s.c1&&c<=s.c2?"hl":""}">${L(c)}</th>`;h+="</tr>";
+ for(let r=1;r<=NR;r++){h+=`<tr><td class="rh ${r>=s.r1&&r<=s.r2?"hl":""}" data-xr="${r}">${r}</td>`;
+  for(let c=1;c<=NC;c++){const k=A1(r,c);let raw=sh.cells[k],v,cls=sh.sty[k]||"";
+   if(ed&&XED.r===r&&XED.c===c){v=$("xfx"+w.id).value;cls+=" cur";h+=`<td class="${cls}" data-x="${r},${c}" style="background:#fff">${esc(v)}</td>`;continue}
+   v=cv(sh,r,c);const dv=disp(v);
+   if(isE(v))cls+=" err";else if(typeof v==="number")cls+=" n";else if(typeof v==="boolean")cls+=" n";
+   if(typeof raw==="string"&&raw[0]!=="="&&isNumStr(raw))cls+=" tx";
+   if(r>=s.r1&&r<=s.r2&&c>=s.c1&&c<=s.c2&&!(r===w.sel.r&&c===w.sel.c))cls+=" in";
+   if(r===w.sel.r&&c===w.sel.c)cls+=" cur";
+   if(pt&&r>=pt.r1&&r<=pt.r2&&c>=pt.c1&&c<=pt.c2)cls+=" pt";
+   if(cp&&r>=cp.r1&&r<=cp.r2&&c>=cp.c1&&c<=cp.c2&&(r===cp.r1||r===cp.r2||c===cp.c1||c===cp.c2))cls+=" cp";
+   h+=`<td class="${cls}" data-x="${r},${c}" title="${typeof raw==="string"&&raw[0]!=="="&&isNumStr(raw)?"Angka disimpan sebagai teks":""}">${esc(dv)}</td>`}h+="</tr>"}
+ g.innerHTML=h+"</table>";
+ // fill handle
+ const td=g.querySelector(`td[data-x="${s.r2},${s.c2}"]`);if(td&&!ed){const f=document.createElement("div");f.className="fillh";f.dataset.fh=w.id;f.style.left=(td.offsetLeft+td.offsetWidth-4)+"px";f.style.top=(td.offsetTop+td.offsetHeight-4)+"px";f.title="Klik dua kali: isi ke bawah · seret: isi sampai baris tujuan";g.appendChild(f)}
+ xStatus(w)}
+function xTip(w){const g=$("xg"+w.id);if(!g)return;g.querySelectorAll(".xtip").forEach(x=>x.remove());const fx=$("xfx"+w.id);if(!fx||!(XED&&XED.w===w))return;
+ const v=fx.value.slice(0,fx.selectionStart).toUpperCase();const m=[...v.matchAll(/([A-Z]+)\(/g)].pop();if(!m)return;
+ const sig={VLOOKUP:"VLOOKUP(nilai_pencarian; array_tabel; nomor_indeks_kolom; [pencarian_rentang])  → 0 / FALSE = cocok persis",IFERROR:"IFERROR(nilai; nilai_jika_error)",ROUND:"ROUND(angka; jumlah_digit)",IF:"IF(uji_logika; nilai_jika_benar; nilai_jika_salah)",SUM:"SUM(angka1; [angka2]; …)",VALUE:"VALUE(teks)",COUNTIF:"COUNTIF(rentang; kriteria)"}[m[1]];
+ if(!sig)return;const t=document.createElement("div");t.className="xtip";t.textContent=sig;t.style.left=(g.scrollLeft+50)+"px";t.style.top=(g.scrollTop+2)+"px";g.appendChild(t)}
+/* ---- editing ---- */
+function beginEdit(w,text,keepFocus){const sh=xSheet(w);XED={w,r:w.sel.r,c:w.sel.c,sh,pt:null};const fx=$("xfx"+w.id);if(text!==undefined&&fx.value!==text)fx.value=text;if(!keepFocus){fx.focus();fx.setSelectionRange(fx.value.length,fx.value.length)}xStatus(w)}
+function snap(sh){UNDO.push({sh,cells:{...sh.cells}});if(UNDO.length>40)UNDO.shift()}
+function commitEdit(move){if(!XED)return;const w=XED.w,sh=XED.sh,fx=$("xfx"+w.id);let v=fx.value;
+ if(v.startsWith("=")){try{parse(v.slice(1))}catch(e){toast("Rumus belum lengkap / salah ketik. Cek tanda kurung, koma/titik koma, dan tanda petik nama sheet.",1);return false}}
+ snap(sh);sh.wb.act=sh.wb.sheets.indexOf(sh);let val=v;if(v==="")val=null;else if(v.startsWith("'"))val=v.slice(1);else if(v[0]!=="="&&/^-?\d+([.,]\d+)?$/.test(v.trim()))val=+v.trim().replace(",",".");else if(/^(true|false)$/i.test(v))val=v.toUpperCase()==="TRUE";
+ setRaw(sh,XED.r,XED.c,val);recount(sh);dirty();XED=null;XPT=null;
+ if(move==="down"){w.sel={r:w.sel.r+1,c:w.sel.c,r2:w.sel.r+1,c2:w.sel.c}}else if(move==="right"){w.sel={r:w.sel.r,c:w.sel.c+1,r2:w.sel.r,c2:w.sel.c+1}}
+ fx.blur();xRefreshAll();tick();return true}
+function cancelEdit(){if(!XED)return;const w=XED.w;XED=null;XPT=null;const fx=$("xfx"+w.id);fx.blur();xFbar(w);xGrid(w)}
+function xRefreshAll(){G.wins.filter(x=>x.app==="xl").forEach(x=>{if(WBS.get(x.wb)){xGrid(x);xFbar(x);xTabs(x);xStatus(x)}})}
+function canPoint(w){const fx=$("xfx"+w.id);if(!fx.value.startsWith("="))return false;if(XPT)return true;const b=fx.value.slice(0,fx.selectionStart).trimEnd();return /[=(,;+\-*\/^&<>:]$/.test(b)}
+function refText(fromW,toW,r1,c1,r2,c2,col){const tsh=xSheet(toW),fsh=XED.sh;let p="";
+ if(tsh.wb!==fsh.wb)p=`'[${tsh.wb.name}]${tsh.name}'!`;else if(tsh!==fsh)p=(/^[A-Za-z_][A-Za-z0-9_]*$/.test(tsh.name)?tsh.name:`'${tsh.name}'`)+"!";
+ if(col)return p+L(Math.min(c1,c2))+":"+L(Math.max(c1,c2));
+ const a=A1(Math.min(r1,r2),Math.min(c1,c2)),b=A1(Math.max(r1,r2),Math.max(c1,c2));return p+(a===b?a:a+":"+b)}
+function insertRef(toW,r1,c1,r2,c2,col){const w=XED.w,fx=$("xfx"+w.id);if(!XPT){const p=fx.selectionStart;XPT={s:p,e:p}}const t=refText(w,toW,r1,c1,r2,c2,col);
+ fx.value=fx.value.slice(0,XPT.s)+t+fx.value.slice(XPT.e);XPT.e=XPT.s+t.length;const tsh=xSheet(toW);
+ XED.pt={sh:tsh,r1:col?1:Math.min(r1,r2),r2:col?tsh.nr:Math.max(r1,r2),c1:Math.min(c1,c2),c2:Math.max(c1,c2)};
+ const pe=XPT.e;setTimeout(()=>{fx.focus();fx.setSelectionRange(pe,pe)},0);xGrid(w);if(toW!==w)xGrid(toW);xTip(w)}
+function xKeyEdit(w,e){if(e.key==="Enter"){e.preventDefault();commitEdit("down");return}if(e.key==="Tab"){e.preventDefault();commitEdit("right");return}
+ if(e.key==="Escape"){e.preventDefault();cancelEdit();return}if(e.key==="F4"){e.preventDefault();toggleAbs(w);return}
+ if(XPT&&!["Shift","Control","Meta","Alt"].includes(e.key))XPT=null}
+function toggleAbs(w){const fx=$("xfx"+w.id),p=fx.selectionStart,s=fx.value;const re=/\$?[A-Za-z]{1,3}\$?\d*(?::\$?[A-Za-z]{1,3}\$?\d*)?/g;let m;while((m=re.exec(s))){if(p>=m.index&&p<=m.index+m[0].length){const had=m[0].includes("$");const nb=m[0].split(":").map(part=>{const b=part.replace(/\$/g,"");const mm=b.match(/^([A-Za-z]+)(\d*)$/);if(!mm)return part;return had?b:(mm[2]?"$"+mm[1]+"$"+mm[2]:"$"+mm[1])}).join(":");fx.value=s.slice(0,m.index)+nb+s.slice(m.index+m[0].length);fx.setSelectionRange(m.index+nb.length,m.index+nb.length);xGrid(w);return}}}
+/* ---- mouse on grid ---- */
+document.addEventListener("mousedown",e=>{
+ const fh=e.target.closest("[data-fh]");if(fh){const w=G.wins.find(x=>x.id==fh.dataset.fh);XSEL={w,fill:true,row:norm(w.sel).r2};e.preventDefault();return}
+ const td=e.target.closest("td[data-x],th[data-xc],td[data-xr]");if(!td)return;const we=td.closest(".win");const w=G.wins.find(x=>"w"+x.id===we.id);if(!w||w.app!=="xl")return;
+ e.preventDefault();
+ if(XED&&canPoint(XED.w)){ // point mode (bisa ke workbook lain)
+  if(td.dataset.xc&&td.dataset.xc!=="all"){const c=+td.dataset.xc;XSEL={w,pt:true,col:true,c0:c};insertRef(w,1,c,1,c,true);return}
+  if(td.dataset.x){const [r,c]=td.dataset.x.split(",").map(Number);if(XED.w===w&&r===XED.r&&c===XED.c&&xSheet(w)===XED.sh)return;XSEL={w,pt:true,r0:r,c0:c};insertRef(w,r,c,r,c,false);return}
+  return}
+ if(XED){if(!commitEdit(false))return}
+ const sh=xSheet(w);
+ if(td.dataset.xc==="all"){w.sel={r:1,c:1,r2:Math.max(sh.nr,1),c2:Math.max(sh.nc,1)};xGrid(w);xFbar(w);return}
+ if(td.dataset.xc){const c=+td.dataset.xc;w.sel={r:1,c,r2:Math.max(sh.nr,1),c2:c};XSEL={w,col:true,c0:c};xGrid(w);xFbar(w);return}
+ if(td.dataset.xr){const r=+td.dataset.xr;w.sel={r,c:1,r2:r,c2:Math.max(sh.nc,1)};xGrid(w);xFbar(w);return}
+ const [r,c]=td.dataset.x.split(",").map(Number);if(e.shiftKey){w.sel.r2=r;w.sel.c2=c}else w.sel={r,c,r2:r,c2:c};XSEL={w,r0:w.sel.r,c0:w.sel.c};xGrid(w);xFbar(w);
+ if(e.detail===2){beginEdit(w,rawStr(sh.cells[A1(r,c)]));xGrid(w)}});
+document.addEventListener("mouseover",e=>{if(!XSEL)return;const td=e.target.closest("td[data-x],th[data-xc]");if(!td)return;const we=td.closest(".win");if(!we||we.id!=="w"+XSEL.w.id)return;const w=XSEL.w;
+ if(XSEL.fill){if(td.dataset.x){XSEL.row=+td.dataset.x.split(",")[0]}return}
+ if(XSEL.pt){if(XSEL.col&&td.dataset.xc){insertRef(w,1,XSEL.c0,1,+td.dataset.xc,true)}else if(td.dataset.x&&!XSEL.col){const [r,c]=td.dataset.x.split(",").map(Number);insertRef(w,XSEL.r0,XSEL.c0,r,c,false)}return}
+ if(XSEL.col&&td.dataset.xc){const sh=xSheet(w);w.sel={r:1,c:XSEL.c0,r2:Math.max(sh.nr,1),c2:+td.dataset.xc};xGrid(w);return}
+ if(td.dataset.x){const [r,c]=td.dataset.x.split(",").map(Number);w.sel.r2=r;w.sel.c2=c;xGrid(w)}});
+document.addEventListener("mouseup",()=>{if(XSEL&&XSEL.fill){const w=XSEL.w,s=norm(w.sel);if(XSEL.row>s.r2)fillTo(w,XSEL.row)}if(XSEL){const w=XSEL.w;xFbar(w)}XSEL=null});
+document.addEventListener("dblclick",e=>{const fh=e.target.closest("[data-fh]");if(!fh)return;const w=G.wins.find(x=>x.id==fh.dataset.fh);const sh=xSheet(w),s=norm(w.sel);
+ // turun sampai baris terakhir kolom sebelah yang berisi
+ let last=s.r2;const probe=c=>{let r=s.r2+1;while(r<=sh.nr&&sh.cells[A1(r,c)]!==undefined)r++;return r-1};
+ for(const c of [s.c1-1,s.c2+1])if(c>=1){const lr=probe(c);if(lr>last)last=lr}
+ if(last<=s.r2){toast("Tidak ada data di kolom sebelah untuk dijadikan batas. Seret kotak kecilnya ke bawah, atau pakai Isi ke Bawah.",1);return}fillTo(w,last)});
+function fillTo(w,last){const sh=xSheet(w),s=norm(w.sel);snap(sh);for(let c=s.c1;c<=s.c2;c++){const src=sh.cells[A1(s.r1,c)];for(let r=s.r1+1;r<=last;r++){if(s.r2>s.r1&&r<=s.r2&&r!==s.r1)continue;setRaw(sh,r,c,typeof src==="string"&&src[0]==="="?shiftF(src,r-s.r1,0):src)}}
+ recount(sh);dirty();w.sel={r:s.r1,c:s.c1,r2:last,c2:s.c2};xRefreshAll();tick()}
+/* ---- commands ---- */
+function xCopy(w){const sh=xSheet(w),s=norm(w.sel);const data=[];for(let r=s.r1;r<=s.r2;r++){const row=[];for(let c=s.c1;c<=s.c2;c++)row.push(sh.cells[A1(r,c)]);data.push(row)}XCLIP={sh,...s,data};xRefreshAll();toast(`Disalin ${s.r2-s.r1+1} baris × ${s.c2-s.c1+1} kolom.`)}
+function xPaste(w,valuesOnly){if(!XCLIP){toast("Belum ada yang disalin (Ctrl+C dulu).",1);return}const sh=xSheet(w),s=norm(w.sel),H=XCLIP.r2-XCLIP.r1+1,Wd=XCLIP.c2-XCLIP.c1+1;snap(sh);
+ const one=H===1&&Wd===1;const rr=one?s.r2-s.r1+1:H,cc=one?s.c2-s.c1+1:Wd;
+ for(let i=0;i<rr;i++)for(let j=0;j<cc;j++){const si=one?0:i,sj=one?0:j;let v=XCLIP.data[si][sj];const r=s.r1+i,c=s.c1+j;
+  if(valuesOnly){v=cv(XCLIP.sh,XCLIP.r1+si,XCLIP.c1+sj);if(v===null)v=undefined}else if(typeof v==="string"&&v[0]==="=")v=shiftF(v,r-(XCLIP.r1+si),c-(XCLIP.c1+sj));
+  setRaw(sh,r,c,v)}
+ recount(sh);dirty();w.sel={r:s.r1,c:s.c1,r2:s.r1+rr-1,c2:s.c1+cc-1};XCLIP=null;xRefreshAll();tick()}
+function xClear(w){const sh=xSheet(w),s=norm(w.sel);snap(sh);for(let r=s.r1;r<=s.r2;r++)for(let c=s.c1;c<=s.c2;c++)delete sh.cells[A1(r,c)];recount(sh);dirty();xRefreshAll();tick()}
+function xDelRows(w){const sh=xSheet(w),s=norm(w.sel),n=s.r2-s.r1+1;snap(sh);const nc={};for(const k in sh.cells){const m=k.match(/^([A-Z]+)(\d+)$/),r=+m[2];if(r<s.r1)nc[k]=sh.cells[k];else if(r>s.r2)nc[m[1]+(r-n)]=sh.cells[k]}sh.cells=nc;recount(sh);dirty();w.sel={r:s.r1,c:s.c1,r2:s.r1,c2:s.c1};xRefreshAll();tick();toast(`${n} baris dihapus.`)}
+function xToNum(w){const sh=xSheet(w),s=norm(w.sel);snap(sh);let n=0;for(let r=s.r1;r<=s.r2;r++)for(let c=s.c1;c<=s.c2;c++){const k=A1(r,c),v=sh.cells[k];if(typeof v==="string"&&v[0]!=="="&&isNumStr(v)){sh.cells[k]=+v;n++}}dirty();xRefreshAll();tick();toast(n?`${n} sel dikonversi ke angka.`:"Tidak ada angka-sebagai-teks di pilihan ini.",!n)}
+function xFillDown(w){const s=norm(w.sel);if(s.r2===s.r1){toast("Pilih dulu rentang: sel berisi rumus di atas + sel-sel di bawahnya.",1);return}const sh=xSheet(w);snap(sh);for(let c=s.c1;c<=s.c2;c++){const src=sh.cells[A1(s.r1,c)];for(let r=s.r1+1;r<=s.r2;r++)setRaw(sh,r,c,typeof src==="string"&&src[0]==="="?shiftF(src,r-s.r1,0):src)}recount(sh);dirty();xRefreshAll();tick()}
+function xUndo(w){const u=UNDO.pop();if(!u){toast("Tidak ada yang bisa diurungkan.");return}u.sh.cells=u.cells;recount(u.sh);dirty();xRefreshAll();tick()}
+function xSaveAs(w){const wb=WBS.get(w.wb);saveAsDlg(wb,wb.file?nodeById(wb.file).parent:byPath(NOV),(d,full,fm)=>{
+ if(d.kids.some(k=>k.name.toLowerCase()===full.toLowerCase())){const old=d.kids.find(k=>k.name.toLowerCase()===full.toLowerCase());if(old.wb===wb.id){toast("Tersimpan.");return}d.kids=d.kids.filter(k=>k!==old)}
+ if(wb.file&&!wb.unsaved){const c=cloneWB(wb,full);c.textified=wb.textified;const n=newXFile(d,full,c);closeWin(w);openBook(c,w.wps);toast(`Disimpan sebagai ${full} di ${d.name}.`)}
+ else{wb.unsaved=false;newXFile(d,full,wb);drawWin(w);toast(`Disimpan sebagai ${full} di ${d.name}.`)}
+ redraw("finder");tick()})}
+ACT.xcmd=t=>{const w=W(t),k=t.dataset.k;if(XED&&k!=="undo")commitEdit(false);({copy:xCopy,paste:x=>xPaste(x,false),pasteval:x=>xPaste(x,true),clear:xClear,delrows:xDelRows,tonum:xToNum,filldown:xFillDown,undo:xUndo,saveas:xSaveAs,newbook:()=>newBook()})[k](w)};
+ACT.xfile=(t,e)=>{const w=W(t);ctx(e,[{t:"Buku Kerja Baru",f:newBook},{t:"Simpan Sebagai…",f:()=>xSaveAs(w)},{t:"Tutup",f:()=>closeWin(w)}])};
+ACT.xtab=t=>{const w=W(t),wb=WBS.get(w.wb);const i=+t.dataset.i;if(XED&&XED.w===w&&canPoint(w)){wb.act=i;xGrid(w);xTabs(w);return}if(XED)commitEdit(false);wb.act=i;w.sel={r:1,c:1,r2:1,c2:1};xGrid(w);xTabs(w);xFbar(w)};
+ACT.xtabadd=t=>{const w=W(t),wb=WBS.get(w.wb);let i=wb.sheets.length+1;while(sheetOf(wb,"Sheet"+i))i++;wb.sheets.push(mkSheet(wb,"Sheet"+i));wb.act=wb.sheets.length-1;xTabs(w);xGrid(w)};
+document.addEventListener("contextmenu",e=>{const td=e.target.closest("td[data-x]");if(!td)return;const we=td.closest(".win"),w=G.wins.find(x=>"w"+x.id===we.id);if(!w||w.app!=="xl")return;e.preventDefault();if(XED)commitEdit(false);
+ const [r,c]=td.dataset.x.split(",").map(Number),s=norm(w.sel);if(!(r>=s.r1&&r<=s.r2&&c>=s.c1&&c<=s.c2)){w.sel={r,c,r2:r,c2:c};xGrid(w);xFbar(w)}
+ ctx(e,[{t:"Salin",f:()=>xCopy(w)},{t:"Tempel",dis:!XCLIP,f:()=>xPaste(w,false)},{t:"Tempel Spesial → Tempelkan Nilai",dis:!XCLIP,f:()=>xPaste(w,true)},"-",{t:"Isi ke Bawah",f:()=>xFillDown(w)},{t:"Konversikan ke Angka",f:()=>xToNum(w)},"-",{t:"Hapus Isi",f:()=>xClear(w)},{t:"Hapus Baris",f:()=>xDelRows(w)}])});
+/* ---- keyboard ---- */
+document.addEventListener("keydown",e=>{if($("dlg")){if(e.key==="Enter"&&e.target.tagName!=="SELECT"){e.preventDefault();ACT.dlgok()}if(e.key==="Escape")undlg();return}
+ if($("modal").classList.contains("on"))return;
+ const tw=topWin();if(!tw||tw.app!=="xl")return;const ae=document.activeElement;
+ if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.tagName==="SELECT")&&ae.id!=="xfx"+tw.id)return;
+ if(XED&&XED.w===tw)return; // ditangani fx
+ const w=tw,sh=xSheet(w),mod=e.ctrlKey||e.metaKey,k=e.key;
+ if(mod&&k.toLowerCase()==="c"){e.preventDefault();xCopy(w);return}if(mod&&k.toLowerCase()==="v"){e.preventDefault();xPaste(w,e.shiftKey);return}
+ if(mod&&k.toLowerCase()==="a"){e.preventDefault();w.sel={r:1,c:1,r2:Math.max(sh.nr,1),c2:Math.max(sh.nc,1)};xGrid(w);xFbar(w);return}
+ if(mod&&k.toLowerCase()==="d"){e.preventDefault();xFillDown(w);return}if(mod&&k.toLowerCase()==="z"){e.preventDefault();xUndo(w);return}if(mod&&k.toLowerCase()==="s"){e.preventDefault();xSaveAs(w);return}
+ const mv=(dr,dc)=>{e.preventDefault();if(e.shiftKey){w.sel.r2=Math.max(1,w.sel.r2+dr);w.sel.c2=Math.max(1,w.sel.c2+dc)}else{const r=Math.max(1,w.sel.r+dr),c=Math.max(1,w.sel.c+dc);w.sel={r,c,r2:r,c2:c}}xGrid(w);xFbar(w);
+  const td=$("xg"+w.id).querySelector(`td[data-x="${w.sel.r2},${w.sel.c2}"]`);td&&td.scrollIntoView({block:"nearest",inline:"nearest"})};
+ if(k==="ArrowDown"||k==="Enter")return mv(1,0);if(k==="ArrowUp")return mv(-1,0);if(k==="ArrowRight"||k==="Tab")return mv(0,1);if(k==="ArrowLeft")return mv(0,-1);
+ if(k==="Delete"||k==="Backspace"){e.preventDefault();xClear(w);return}
+ if(k==="F2"){e.preventDefault();beginEdit(w,rawStr(sh.cells[A1(w.sel.r,w.sel.c)]));xGrid(w);return}
+ if(k==="Escape"&&XCLIP){XCLIP=null;xRefreshAll();return}
+ if(k.length===1&&!mod){e.preventDefault();w.sel.r2=w.sel.r;w.sel.c2=w.sel.c;beginEdit(w,k);xGrid(w);xTip(w)}});
+</script>
+<script>
+/* ================= Chrome ================= */
+APPS.chrome={label:"Chrome",w:1080,h:640,cls:"ch",single:true,init(w){w.tab=w.tab||"np"},
+ render(w,el){const tabs=[["hr","HRMISTA · Telkom Akses"],["np","NEWPASTA · Payroll"]];
+  const url=w.tab==="np"?"⚠ Tidak Aman   newpasta/payroll_new/"+(G.np.login?G.np.page:"Auth"):"apps.telkomakses.co.id/portal/hr.php?url=wimata"+(G.hr.page!=="home"?"&p="+G.hr.page:"");
+  el.innerHTML=`<div class="tbar" data-drag="${w.id}"><div class="tl" style="margin-bottom:12px"><i data-a="wclose" data-w="${w.id}"></i><i data-a="wmin" data-w="${w.id}"></i><i data-a="wmax" data-w="${w.id}"></i></div>
+   ${tabs.map(([k,l])=>`<span class="ctab ${w.tab===k?"on":""}" data-a="chtab" data-k="${k}" data-w="${w.id}">${l}</span>`).join("")}</div>
+   <div class="urlbar"><span class="gray">‹ › ⟳</span><span class="bar">${esc(url)}</span></div><div class="page" data-keep="pg${w.tab}">${w.tab==="np"?npPage():hrPage()}</div>`}};
+ACT.chtab=t=>{const w=W(t);w.tab=t.dataset.k;drawWin(w);tick()};
+function openChrome(tab){const w=openWin("chrome");w.tab=tab;drawWin(w)}
+
+/* ---------- NEWPASTA ---------- */
+const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function npInit(){G.np.rows=[{id:uid(),sk:"Telkom Akses",bl:10,th:2026,jp:"Reguler",n:PAY_TA.length,add:[],old:1},{id:uid(),sk:"Kemitraan",bl:10,th:2026,jp:"Reguler",n:PAY_KM.length+1,add:[],old:1}]}
+function npPage(){if(!G.vpn)return `<div class="unreach"><div style="font-size:44px">☹</div><h1>Situs ini tidak dapat dijangkau</h1><p>newpasta membutuhkan waktu terlalu lama untuk merespons.</p><p class="gray" style="margin-top:14px">Coba: periksa koneksi, <b>periksa VPN</b>.</p><p class="gray" style="margin-top:6px">ERR_CONNECTION_TIMED_OUT</p></div>`;
+ if(!G.np.login)return `<div class="np"><div style="flex:1;display:flex;align-items:center;justify-content:center;background:#d2d6de"><div style="width:340px;background:#fff;padding:24px">
+  <div style="text-align:center;font-size:26px;margin-bottom:14px"><b>NEW</b>PASTA</div><p style="text-align:center;color:#666;font-size:13px;margin-bottom:14px">Login dengan akun SSO</p>
+  <div class="nform"><div class="row"><input id="npu" placeholder="NIK" value="${esc(G.np.u||"")}"></div><div class="row"><input id="npp" type="password" placeholder="Password SSO"></div>
+  <button class="npb bl1" style="width:100%;padding:9px" data-a="nplogin">Login</button></div></div></div></div>`;
+ const P=G.np.page,side=[["home","⌂ Home"],["payroll","▭ Data Payroll",[["payta","Data Payroll TA"],["paytel","Data Payroll Telkom"]]],["waskita","▭ Data Waskita"],["kop","▭ Data Koperasi"],["umk","🏛 Data UMK"],["komp","▭ Data Komponen Payroll"],["cron","▭ Crontab"],["rep","▭ Report Payroll"],["tarif","▭ Tarif Komponen Telkom"],["tarifn","▭ Tarif Komponen NON Telkom"]];
+ let sb=side.map(([k,l,sub])=>sub?`<div class="it ${P==="payta"||P==="paytel"?"act":""}" data-a="npgo" data-p="${sub[0][0]}">${l} <span>⌄</span></div>${sub.map(([k2,l2])=>`<div class="sub ${P===k2?"act":""}" data-a="npgo" data-p="${k2}">○ ${l2}</div>`).join("")}`:`<div class="it ${P===k?"act":""}" data-a="npgo" data-p="${k}">${l} ${k==="home"||k==="umk"?"":"<span>‹</span>"}</div>`).join("");
+ let main="";
+ if(P==="home")main=`<h2 style="font-weight:400;font-size:22px;margin-bottom:12px">Dashboard</h2><div class="box">Selamat datang di NEWPASTA. Pilih menu di kiri.<br><span class="gray">Data Payroll → Data Payroll TA untuk membuat payroll Telkom Akses & Kemitraan.</span></div>`;
+ else if(P==="payta"){main=`<div style="display:flex;align-items:baseline"><span style="font-size:20px">View Payroll TA</span><span style="margin-left:auto;font-size:11px">⌂ Data Payroll TA</span></div>
+  <div class="box" style="margin-top:8px"><button class="npb g1" data-a="npcreate">＋ Create Payroll</button>
+  <table class="t" style="margin-top:10px"><tr><th>No</th><th>Bulan</th><th>Tahun</th><th>Status Kerja</th><th>Jenis Payroll</th><th>Jumlah Naker</th><th>Aksi</th></tr>
+  ${G.np.rows.slice().reverse().map((r,i)=>`<tr><td>${i+1}</td><td>${BLN[r.bl-1]}</td><td>${r.th}</td><td>${r.sk}</td><td>${r.jp}</td><td>${r.n+r.add.length}${r.add.length?` <span class="gray">(+${r.add.length} tambahan)</span>`:""}</td>
+   <td><button class="npb aq1" data-a="npins" data-id="${r.id}">Insert Payroll Tambahan</button><button class="npb bl1" data-a="npdl" data-id="${r.id}">Download Payroll</button>${r.old?"":`<button class="npb rd1" data-a="npdel" data-id="${r.id}">Hapus</button>`}</td></tr>`).join("")}</table></div>`}
+ else main=`<div class="box" style="margin-top:20px"><b>Menu ini dipakai di level berikutnya.</b><br><span class="gray">Kiriman A hanya sampai pembuatan Master Data (level 1–9).</span></div>`;
+ let md="";const M=G.np.modal;
+ if(M&&M.k==="create"){const f=G.np.form;md=`<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:50px"><div style="background:#fff;width:440px;padding:16px 18px"><h3 style="font-weight:400;margin-bottom:12px">Create Payroll</h3><div class="nform">
+  <div class="row"><label>Status Kerja</label><select data-npf="sk"><option ${f.sk==="Kemitraan"?"selected":""}>Kemitraan</option><option ${f.sk==="Telkom Akses"?"selected":""}>Telkom Akses</option></select></div>
+  <div class="row"><label>Bulan</label><select data-npf="bl">${BLN.map((b,i)=>`<option value="${i+1}" ${+f.bl===i+1?"selected":""}>${b}</option>`).join("")}</select></div>
+  <div class="row"><label>Tahun</label><select data-npf="th">${[2025,2026,2027].map(y=>`<option ${+f.th===y?"selected":""}>${y}</option>`).join("")}</select></div>
+  <div class="row"><label>Jenis Payroll</label><select data-npf="jp">${["Reguler","THR","Bonus"].map(j=>`<option ${f.jp===j?"selected":""}>${j}</option>`).join("")}</select></div>
+  <button class="npb bl1" style="width:100%;padding:8px" data-a="npsubmit">Submit</button><button class="npb" style="width:100%;padding:7px;background:#ddd;color:#333;margin-top:4px" data-a="npclose">Batal</button></div></div></div>`}
+ if(M&&M.k==="ins"){const r=G.np.rows.find(x=>x.id===M.id);const fl=M.file?nodeById(M.file):null;md=`<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:60px"><div style="background:#fff;width:470px;padding:16px 18px"><h3 style="font-weight:400;margin-bottom:6px">Insert Payroll Tambahan</h3>
+  <p class="gray" style="font-size:12px;margin-bottom:12px">${r.sk} · ${BLN[r.bl-1]} ${r.th} · ${r.jp}</p><div class="nform"><div class="row"><label>File Excel (kolom A = NIK)</label>
+  <div style="display:flex;gap:8px;align-items:center;border:1px solid #d2d6de;padding:5px"><button class="npb" style="background:#eee;color:#333" data-a="nppick">Pilih File</button><span style="font-size:12px">${fl?esc(fl.name):"Tidak ada file yang dipilih"}</span></div></div>
+  <button class="npb bl1" style="width:100%;padding:8px" data-a="npinsok">Submit</button><button class="npb" style="width:100%;padding:7px;background:#ddd;color:#333;margin-top:4px" data-a="npclose">Batal</button></div></div></div>`}
+ return `<div class="np" style="position:relative"><div class="hdr"><div class="logo"><b>NEW</b>PASTA</div><div class="hb">☰<span style="margin-left:auto">👤 USER PAYROLL</span></div></div>
+ <div class="bodyx"><div class="side"><div class="u"><span style="width:26px;height:26px;border-radius:50%;background:#8aa4af;display:inline-block"></span>USER PAYROLL</div><div class="lm">LIST MENU</div>${sb}</div><div class="main">${main}</div></div>${md}</div>`}
+ACT.nplogin=()=>{const u=$("npu").value.trim(),p=$("npp").value;if(!u||!p){toast("Isi NIK dan password SSO.",1);return}G.np.login=true;G.np.u=u;G.np.page="home";redraw("chrome");tick()};
+ACT.npgo=t=>{G.np.page=t.dataset.p;G.np.modal=null;if(G.np.page==="payta")G.ev.payta=1;redraw("chrome");tick()};
+ACT.npcreate=()=>{G.np.form={sk:"Kemitraan",bl:1,th:2025,jp:"Reguler"};G.np.modal={k:"create"};redraw("chrome")};
+ACT.npclose=()=>{G.np.modal=null;redraw("chrome")};
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.npf){G.np.form[t.dataset.npf]=t.value}});
+ACT.npsubmit=()=>{const f=G.np.form,bl=+f.bl,th=+f.th;
+ if(G.np.rows.some(r=>r.sk===f.sk&&r.bl===bl&&r.th===th&&r.jp===f.jp)){toast("Payroll dengan status, bulan, tahun, dan jenis yang sama sudah ada.",1);return}
+ const ok=bl===11&&th===2026&&f.jp==="Reguler";
+ G.np.rows.push({id:uid(),sk:f.sk,bl,th,jp:f.jp,n:ok?(f.sk==="Telkom Akses"?PAY_TA.length:PAY_KM.length):0,add:[]});G.np.modal=null;
+ if(!ok){mistake(`Payroll dibuat untuk ${BLN[bl-1]} ${th} · ${f.jp}. Itu bukan periode yang sedang diproses — hapus baris itu.`)}else toast(`Payroll ${f.sk} ${BLN[bl-1]} ${th} dibuat.`);redraw("chrome");tick()};
+ACT.npdel=t=>{const id=+t.dataset.id;G.np.rows=G.np.rows.filter(r=>r.id!==id);toast("Payroll dihapus.");redraw("chrome");tick()};
+ACT.npins=t=>{G.np.modal={k:"ins",id:+t.dataset.id,file:null};redraw("chrome")};
+ACT.nppick=()=>pickFile("Pilih file tambahan (.xlsx)",n=>{G.np.modal.file=n.id;redraw("chrome")},n=>/xlsx?$/.test(ext(n)));
+function colANums(wb){const sh=wb.sheets[0],o=[];for(let r=1;r<=sh.nr;r++){const v=cv(sh,r,1);if(typeof v==="number")o.push(v);else if(isNumStr(v))o.push(+v)}return o}
+ACT.npinsok=()=>{const M=G.np.modal;if(!M.file){toast("Pilih file dulu.",1);return}const n=nodeById(M.file),wb=wbOf(n),r=G.np.rows.find(x=>x.id===M.id);const niks=colANums(wb);
+ if(!niks.length){toast("File tidak berisi NIK di kolom A.",1);return}
+ const expect=r.sk==="Telkom Akses"?ADD_TA:ADD_KM;
+ if(!(r.bl===11&&r.th===2026&&r.jp==="Reguler"))mistake("Payroll tambahan di-upload ke baris periode yang salah. Pilih baris November 2026 · Reguler.");
+ else if(niks.some(x=>x!==expect)){mistake(`File ${n.name} berisi NIK yang status kerjanya tidak sesuai dengan payroll ${r.sk}. Cek lagi di HRMISTA (Telkom Akses = PKS/Pegawai Tetap, mitra TA).`)}
+ niks.forEach(x=>{if(!r.add.includes(x))r.add.push(x)});G.np.uploads[r.id]=(G.np.uploads[r.id]||[]).concat([n.id]);G.np.modal=null;toast(`Berhasil insert ${niks.length} NIK ke payroll ${r.sk} ${BLN[r.bl-1]}.`);redraw("chrome");tick()};
+ACT.npdl=t=>{const r=G.np.rows.find(x=>x.id==t.dataset.id);const ids=r.n?(r.sk==="Telkom Akses"?[...PAY_TA]:[...PAY_KM]):[];r.add.forEach(x=>{if(!ids.includes(x))ids.push(x)});
+ const tm=r.sk==="Telkom Akses"?"08_19_31pm":"08_20_03pm";const name=`data_payroll_list_${r.th}-${String(r.bl).padStart(2,"0")}-18 ${tm}.xlsx`;
+ const wb=mkWB(name,[["Sheet1",[["NO","NIK","NAMA","STATUS KERJA","BULAN","TAHUN"],...ids.map((n,i)=>{const p=hrPerson(n);return [i+1,n,p?p.x[1]:"",r.sk.toUpperCase(),r.bl,r.th]})],{hdr:1,w:{2:90,3:150,4:110}}]]);
+ const f=newXFile(byPath("Unduhan"),name,wb,{size:"28 KB"});G.np.dl[r.id]={file:f.id,n:ids.length,add:[...r.add]};toast(`⬇ ${f.name} tersimpan di Unduhan.`);redraw("finder");tick()};
+
+/* ---------- HRMISTA ---------- */
+function hrList(){const act=[...NK,NEWHIRE].map(x=>({x,non:false})),non=NONAKT.map(x=>({x,non:true}));
+ return [...act,...non].map(p=>{if(p.x[0]===PENDING_NIK&&!G.pendingDone)return {x:[p.x[0],p.x[1],"ACTIVE",...p.x.slice(3)],non:false};return p})}
+function hrPage(){const P=G.hr.page,menu=[["home","Dashboard"],["emp","Employee Management"],["job","Job Management"],["org","Organization Management"],["rep","Report Data"]];
+ let m="";
+ if(P==="home")m=`<h2 style="font-size:20px;margin-bottom:10px">HRMISTA</h2><div style="background:#fff;padding:16px;border:1px solid #eee">Sistem informasi SDM Telkom Akses. Pilih menu di kiri.</div>`;
+ else if(P==="emp"){const q=G.hr.q.trim().toLowerCase();const L2=hrList();const rows=q?L2.filter(p=>String(p.x[0]).includes(q)||p.x[1].toLowerCase().includes(q)):L2.slice(0,10);
+  m=`<h2 style="font-size:18px;margin-bottom:10px">Employee Management</h2><div style="display:flex;gap:8px;margin-bottom:10px"><input id="hrq" placeholder="Cari NIK / nama…" value="${esc(G.hr.q)}" style="flex:1;border:1px solid #ccc;padding:6px 8px;border-radius:4px"><button class="hrbtn" data-a="hrsearch">Cari</button></div>
+  <table class="t"><tr><th>NIK</th><th>NAMA</th><th>STATUS NAKER</th><th>STATUS KERJA</th><th>NAMA MITRA</th><th>PSA</th><th>Aksi</th></tr>
+  ${rows.map(p=>`<tr><td>${p.x[0]}</td><td>${esc(p.x[1])}</td><td><b style="color:${p.non?"#c62828":"#2e7d32"}">${p.non?"NON ACTIVE":p.x[2]}</b></td><td>${p.x[3]}</td><td>${MT[p.x[4]]}</td><td>${p.x[5]}</td><td><button class="hrbtn" style="background:#546e7a" data-a="hrdet" data-n="${p.x[0]}">Detail</button></td></tr>`).join("")||'<tr><td colspan="7" style="text-align:center;color:#999;padding:14px">Data tidak ditemukan</td></tr>'}</table>
+  <p class="gray" style="margin:8px 0 30px;font-size:11.5px">Showing ${rows.length} of ${L2.length} entries</p>
+  <div style="background:#fff;border:1px solid #eee;padding:12px"><b style="font-size:12px">Download</b><br>
+  <button class="hrbtn" data-a="hrdl" data-k="tel">Download Telkom Aktif</button><button class="hrbtn" data-a="hrdl" data-k="aktif">Download Non Telkom Aktif</button><button class="hrbtn" data-a="hrdl" data-k="non">Download Non Telkom Non Aktif</button><button class="hrbtn" data-a="hrdl" data-k="kontrak">Download Kontrak Habis</button></div>`;
+  if(G.hr.det){const p=L2.find(x=>x.x[0]===G.hr.det);if(p){const x=p.x;m+=`<div style="position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:30px"><div style="background:#fff;width:560px;padding:18px;border-radius:4px">
+   <b>Detail Karyawan</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:10px;font-size:12px">${[["NIK",x[0]],["NAMA",x[1]],["STATUS NAKER",p.non?"NON ACTIVE":x[2]],["STATUS KERJA",x[3]],["NAMA MITRA",MT[x[4]]],["ID PSA",x[5]],["LEVEL",x[6]],["POSISI",x[7]],["TANGGAL MULAI KERJA",x[0]===NEWHIRE[0]?"2026-11-16":"2018-03-01"],["TGL RESIGN",p.non?x[14]:"-"]].map(([k,v])=>`<div><div style="font-weight:700;font-size:10.5px;color:#555">${k}</div><div style="background:#eee;border:1px solid #ddd;padding:5px 7px;border-radius:3px">${esc(v)}</div></div>`).join("")}</div>
+   <div style="text-align:right;margin-top:12px"><button class="hrbtn" style="background:#78909c" data-a="hrdetx">Tutup</button></div></div></div>`}}}
+ else if(P==="job"){const R=mapRows().slice(1,11);m=`<h2 style="font-size:18px;margin-bottom:10px">Job Management</h2><table class="t"><tr>${MAP_HEAD.map(h=>`<th>${h}</th>`).join("")}</tr>${R.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table><p class="gray" style="margin:8px 0 30px;font-size:11.5px">Showing 10 of ${mapRows().length-1} entries</p>
+  <div style="background:#fff;border:1px solid #eee;padding:12px"><b style="font-size:12px">Download</b><br><button class="hrbtn" data-a="hrdl" data-k="job">Download Job Management</button></div>`}
+ else m=`<div style="background:#fff;padding:16px;border:1px solid #eee">Menu ini dipakai di level berikutnya.</div>`;
+ return `<div class="hr" style="position:relative"><div class="hs"><div class="brand">HRMISTA</div>${menu.map(([k,l])=>`<div class="${P===k?"act":""}" data-a="hrgo" data-p="${k}">${l}</div>`).join("")}</div><div class="hm" style="position:relative">${m}</div></div>`}
+ACT.hrgo=t=>{G.hr.page=t.dataset.p;G.hr.det=null;redraw("chrome");tick()};
+ACT.hrsearch=()=>{G.hr.q=$("hrq").value;const q=G.hr.q.trim();hrMark(q);redraw("chrome");tick()};
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="hrq"&&e.key==="Enter")ACT.hrsearch();if(e.target&&(e.target.id==="npu"||e.target.id==="npp")&&e.key==="Enter")ACT.nplogin()});
+function hrMark(q){const n=+q;if(!n)return;G.ev["hr"+n]=1;if(n===PENDING_NIK&&G.pendingDone)G.ev.hrNonSeen=1}
+ACT.hrdet=t=>{G.hr.det=+t.dataset.n;hrMark(t.dataset.n);redraw("chrome");tick()};
+ACT.hrdetx=()=>{G.hr.det=null;redraw("chrome")};
+ACT.hrdl=t=>{const k=t.dataset.k;const U=byPath("Unduhan");let f;
+ if(k==="aktif"){const L2=hrList().filter(p=>!p.non);const wb=mkWB("x",[["Employee",[EMP_HEAD,...L2.map(p=>rowEmp(p.x,false))],{hdr:1,w:{2:150,4:110,5:200}}]]);f=newXFile(U,"Employee_Non_Telkom_Aktif_2026-11-18.xls",wb,{size:"63,9 MB"})}
+ else if(k==="non"){const L2=hrList().filter(p=>p.non);const wb=mkWB("x",[["Employee",[[...EMP_HEAD,"ALASAN"],...L2.map(p=>[...rowEmp(p.x,true),p.x[15]])],{hdr:1,w:{2:150,4:110,5:200}}]]);f=newXFile(U,"Employee_Non_Telkom_Non_Aktif_2026-11-18.xls",wb,{size:"156,5 MB"})}
+ else if(k==="job"){const wb=mkWB("x",[["MappingOM (1)",mapRows(),{hdr:1,w:{3:170,4:130,6:130}}]]);f=newXFile(U,"MappingOM 18 November 2026.xls",wb,{size:"27,9 MB"})}
+ else{mistake("Itu bukan file yang dibutuhkan untuk payroll Non Telkom.");return}
+ G.ev["dl_"+k]=f.id;toast(`⬇ ${f.name} tersimpan di Unduhan.`);redraw("finder");tick()};
+</script>
+<script>
+/* ================= Telegram ================= */
+const CHATS=[["team","New Payroll Bertiga","#3390ec","N"],["atasan","Atasan · Mgr HC Operation","#8e44ad","A"],["area","Area Sumatera (HC Area)","#e67e22","AS"],["picnaker","PIC Data Naker","#16a085","P"],["it","IT Helpdesk","#7f8c8d","IT"]];
+const MSG=[]; // {chat,lv,who,t,att,me}
+function msg(chat,lv,who,t,att,me){MSG.push({chat,lv,who,t,att,me,id:MSG.length})}
+msg("team",0,"Rekan Payroll","Checklist November: 1. cek norek 2. create payroll 3. master data. Komponen menyusul ya 🙏");
+msg("picnaker",1,"PIC Data Naker","Mba, file <b>Employee Non Telkom 2026</b> (data rekening terbaru) sudah aku taruh di folder <b>Dokumen/Bahan/Rekening Mitra (PIC Data Naker)</b> ya.",{n:"Employee Non Telkom 2026.xlsx"});
+msg("team",1,"Rekan Payroll","Norek dicek pakai data DBeaver ya (tabel master_employee). Yang FALSE cek dua kali: NOREK sama ID BANK. Hasilnya nanti dikirim ke IT Helpdesk buat di-update.");
+msg("area",2,"HC Area Sumatera","Mba, naker <b>20941092 (Zaki Diansyah)</b> resign per 31 Okt. SK penonaktifannya baru diproses HRBP hari ini, mungkin sore baru masuk HRMISTA 🙏");
+msg("area",2.5,"HC Area Sumatera","Update mba: 20941092 sudah dinonaktifkan di HRMISTA ya. Data area sudah lengkap semua, tidak ada penetapan/penonaktifan lagi 👍");
+msg("atasan",5,"Atasan · Mgr HC Operation","Tolong tambahkan manual ke payroll November:<br>1. <b>26070359</b> — BA Area Sumatera, ybs sudah non aktif tapi masih ada gaji yang harus dibayar.<br>2. <b>91260066</b> — naker baru masuk tgl 16, tetap dibayarkan (prorate 16–30).<br>Status kerjanya cek sendiri di HRMISTA ya.");
+msg("team",6,"Rekan Payroll","Setelah payroll dibuat, download payroll-nya (TA & Kemitraan) buat basis Master Data. Master bulan lalu di-copy ke folder November terus rename.");
+msg("team",7,"Rekan Payroll","Employee Non Telkom dari HRMISTA bukanya pakai WPS ya, terus Save As .xlsx. Kalau dibuka Excel langsung, level angkanya kebaca teks.");
+function visMsgs(chat){return MSG.filter(m=>m.chat===chat&&m.lv<=G.lvShow())}
+function unreadCount(){return CHATS.reduce((a,[k])=>a+Math.max(0,visMsgs(k).length-(G.tg.read[k]||0)),0)}
+APPS.telegram={label:"Telegram",w:820,h:540,cls:"",single:true,
+ render(w,el){const cur=G.tg.chat;const ms=visMsgs(cur);G.tg.read[cur]=ms.length;
+  el.innerHTML=tb(w,"Telegram")+`<div class="tg" style="flex:1;min-height:0"><div class="tl2">${CHATS.map(([k,n,c,ab])=>{const v=visMsgs(k),u=v.length-(G.tg.read[k]||0),last=v[v.length-1];
+   return `<div class="chat ${k===cur?"on":""}" data-a="tgo" data-k="${k}"><div class="av" style="background:${c}">${ab}</div><div class="cm"><b>${esc(n)}</b><span>${last?last.t.replace(/<[^>]+>/g,""):"—"}</span></div>${u>0&&k!==cur?`<span class="ub">${u}</span>`:""}</div>`}).join("")}</div>
+  <div class="room"><div class="rh">${esc(CHATS.find(c=>c[0]===cur)[1])}</div><div class="msgs" data-keep="tgm">${ms.map(m=>`<div class="m ${m.me?"me":""}">${m.me?"":`<div class="who">${esc(m.who)}</div>`}${m.att?`<div class="att"><span class="ico x" style="width:26px;height:30px;line-height:30px">X</span><span style="font-size:12px">${esc(m.att.n)}</span></div>`:""}<div>${m.t}</div><div class="tm">${m.lv<1?"08.01":"09."+String(10+Math.floor(m.lv*6)).padStart(2,"0")}</div></div>`).join("")||'<div style="margin:auto;color:#567">Belum ada pesan</div>'}</div>
+  <div style="height:46px;background:#fff;display:flex;align-items:center;padding:0 14px;color:#aaa;flex:none">Message</div></div></div>`;
+  CHATS.forEach(([k])=>{});G.ev["read_"+cur]=Math.max(G.ev["read_"+cur]||0,ms.length?ms[ms.length-1].lv:0);dock();
+  const mm=el.querySelector(".msgs");if(mm)setTimeout(()=>mm.scrollTop=mm.scrollHeight,0)}};
+ACT.tgo=t=>{G.tg.chat=t.dataset.k;redraw("telegram");tick()};
+
+/* ================= DBeaver ================= */
+const DBCOLS=["nik","nama","nama_di_rekening","id_bank","no_rekening"];
+APPS.dbeaver={label:"DBeaver",w:900,h:560,cls:"db",single:true,init(){if(!G.db.sql)G.db.sql="select nik , nama_di_rekening\nfrom master_employee me"},
+ render(w,el){const res=G.db.res;
+  el.innerHTML=tb(w,"DBeaver 23.3 – <db payroll> Script-12")+`<div style="display:flex;flex:1;min-height:0">
+  <div style="width:220px;background:#313335;border-right:1px solid #222;padding:8px;font-size:12px;line-height:1.75;flex:none">
+   <div style="color:#aaa;border-bottom:1px solid #444;margin-bottom:6px">Database Navigator</div>▾ 🗄 db payroll (VPN)<br>&nbsp;&nbsp;▾ 📂 Schemas<br>&nbsp;&nbsp;&nbsp;&nbsp;▾ public<br>
+   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▦ master_employee<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▦ history_nik<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▦ level_naker<br>&nbsp;&nbsp;&nbsp;&nbsp;▾ payroll<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▦ t_payroll_emp<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▦ t_data_komponen_payroll
+   <div style="margin-top:14px;color:#999;font-size:11px;line-height:1.5">Kolom master_employee:<br>nik, nama, nama_di_rekening, id_bank, no_rekening</div></div>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+   <div style="background:#3c3f41;padding:5px 10px;display:flex;gap:8px;align-items:center"><button class="dbb" data-a="dbrun" style="background:#2e7d32">▶ Jalankan (Ctrl+Enter)</button><span style="color:#999">Script-12.sql</span></div>
+   <div style="height:120px;flex:none"><textarea id="dbsql" spellcheck="false">${esc(G.db.sql)}</textarea></div>
+   <div style="background:#3c3f41;padding:5px 10px;display:flex;gap:8px;align-items:center;flex:none"><span>Hasil</span>${res&&!res.err?`<button class="dbb" data-a="dbexp" style="margin-left:auto">⤓ Export data → Excel</button>`:""}</div>
+   <div style="flex:1;overflow:auto" data-keep="dbr">${!res?'<div style="padding:16px;color:#888">Belum ada hasil. Tulis query lalu klik ▶ Jalankan.</div>':res.err?`<div style="padding:16px;color:#ff6b6b">SQL Error: ${esc(res.err)}</div>`:
+    `<table><tr><th></th>${res.cols.map(c=>`<th>${c}</th>`).join("")}</tr>${res.rows.map((r,i)=>`<tr><td style="color:#777">${i+1}</td>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`}</div>
+   <div style="background:#3c3f41;padding:4px 10px;color:#aaa;font-size:11px;flex:none">${res&&!res.err?res.rows.length+" row(s) fetched":""}</div></div></div>`;
+  const ta=el.querySelector("#dbsql");ta.addEventListener("input",()=>G.db.sql=ta.value);ta.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();ACT.dbrun()}})}};
+ACT.dbrun=()=>{const q=(G.db.sql||"").toLowerCase().replace(/\s+/g," ").trim();
+ if(!G.vpn){G.db.res={err:"Connection refused. Database hanya bisa diakses lewat VPN kantor."};redraw("dbeaver");return}
+ const m=q.match(/^select (.+?) from (\w+)/);if(!m){G.db.res={err:"syntax error. Format: select kolom1, kolom2 from nama_tabel"};redraw("dbeaver");return}
+ if(m[2]!=="master_employee"){G.db.res={err:`relation "${m[2]}" belum dipakai di level ini. Data rekening ada di master_employee.`};redraw("dbeaver");return}
+ let cols=m[1].split(",").map(s=>s.trim().replace(/^me\./,""));if(cols.length===1&&cols[0]==="*")cols=[...DBCOLS];
+ const bad=cols.find(c=>!DBCOLS.includes(c));if(bad){G.db.res={err:`column "${bad}" does not exist`};redraw("dbeaver");return}
+ const D=dbNorek();const rows=D.map(d=>cols.map(c=>({nik:d[0],nama:d[1],nama_di_rekening:d[1],id_bank:d[2],no_rekening:d[3]})[c]));
+ G.db.res={cols,rows};G.ev.dbran=1;redraw("dbeaver");tick()};
+ACT.dbexp=()=>{const r=G.db.res;const rows=[r.cols,...r.rows.map(x=>x.map((v,i)=>r.cols[i]==="nik"?+v:v))];
+ const wb=mkWB("x",[["master_employee",rows,{hdr:1,w:{1:80,2:170,3:70,4:130}}]]);const f=newXFile(byPath("Unduhan"),"master_employee_202611181020.xlsx",wb,{size:"12 KB"});
+ G.ev.dbexp=wb.id;G.ev.dbcols=r.cols.join(",");toast(`⤓ Diekspor ke Unduhan/${f.name}`);openBook(wb,false);redraw("finder");tick()};
+</script>
+<script>
+/* ================= missions ================= */
+G.ev={};
+G.lvShow=()=>LV[G.lv].n+(G.pendingDone&&LV[G.lv].n===2?0.5:0);
+const LIST=[
+ ["A","PRA PAYROLL",["Cek Norek & Bank","Pastikan seluruh data terkompulir","Login NEWPASTA","Create Payroll","Tambah karyawan manual ke Payroll","Master Data (1): download payroll & copy master","Master Data (2): Employee Non Telkom","Master Data (3): Mapping OM","Master Data (4): gabungkan data"]],
+ ["B","KOMPONEN",["Lembur OM","Lembur Posko","Tunjangan Sarana Kerja","Potongan MOP","Koperasi (1): olah data","Koperasi (2): cocokkan & generate","Waskita","BPJS Kesehatan Kemitraan","BPJS Kesehatan TA","Tunjangan PBS","Insentif Performansi","Lembur Reguler","Absen","Potongan TA One Family","Potongan Lainnya (TGR)","Rapel (BA)","Zakat","Sarker"]],
+ ["C","PROSES & EVALUASI",["Crontab → Run Payroll → Generate","Download Report Payroll","Evaluasi Personal","Evaluasi dengan atasan","Pajak PPh 21","Split Asman/Manager"]],
+ ["D","RESUME & PEMBAYARAN",["Resume All Payroll","Evaluasi Resume","Report resume ke SGM HC","Tanda tangan","Resume per bank","Bikin CSV Payroll","Upload ke bank"]]];
+const novDir=()=>byPath(NOV),empDir=()=>byPath(NOV+"/employee");
+const nFile=(d,re)=>d?d.kids.find(k=>k.kind==="file"&&re.test(k.name)):null;
+const xlOpen=wb=>G.wins.some(w=>w.app==="xl"&&w.wb===(wb&&wb.id));
+const same=(v,e)=>{if(e==="#N/A")return isE(v)&&v.err==="#N/A";if(e===""||e===0)return v===null||v===0||v==="";if(typeof e==="number")return v===e;return typeof v==="string"&&v.trim().toLowerCase()===String(e).toLowerCase()};
+function masterNov(){return wbOf(nFile(novDir(),/^master payroll non telkom november 2026\.xlsx$/i))}
+function wsRows(sh){const o=[];for(let r=3;r<=sh.nr;r++){const v=cv(sh,r,1);if(v!==null)o.push(r)}return o}
+function empCheck(nameRe){const f=nFile(empDir(),nameRe);if(!f)return false;const wb=wbOf(f),sh=wb.sheets[0];for(let r=2;r<=sh.nr;r++){const v=cv(sh,r,8);if(typeof v==="string"&&isNumStr(v))return "text"}return true}
+const EXPECT_WS=()=>[...PAY_TA,ADD_TA,...PAY_KM,ADD_KM];
+const LV=[
+{n:1,t:"Cek Norek & Bank",d:"Sebelum payroll, pastikan nomor rekening & bank tiap naker benar. File dari PIC data naker dicocokkan dengan data database (DBeaver). Yang beda dikirim ke IT Helpdesk untuk di-update.",
+ steps:[
+ {p:"Baca pesan PIC Data Naker di Telegram, lalu buka <b>Employee Non Telkom 2026.xlsx</b> (Finder → Dokumen → Bahan → Rekening Mitra).",h:"Klik ikon Finder di Dock → Bahan → folder Rekening Mitra → klik dua kali file-nya.",c:()=>xlOpen(wbOf(findFile(n=>n.name==="Employee Non Telkom 2026.xlsx")))},
+ {p:"DBeaver: lengkapi query supaya mengambil <b>nik, nama_di_rekening, id_bank, no_rekening</b> dari master_employee → ▶ Jalankan → <b>Export data → Excel</b>.",h:"Nyalakan VPN dulu (ikon VPN di menu bar). Query: <code>select nik, nama_di_rekening, id_bank, no_rekening from master_employee me</code>",c:()=>G.ev.dbexp&&/id_bank/.test(G.ev.dbcols)&&/no_rekening/.test(G.ev.dbcols)},
+ {p:"Di Employee Non Telkom isi judul F1 <b>NOREK DB</b>, G1 <b>CEK NOREK</b>, H1 <b>BANK DB</b>, I1 <b>CEK BANK</b>. Baris 2: VLOOKUP NIK ke file export, lalu cek dengan rumus <code>=D2=F2</code> dan <code>=C2=H2</code>. Tarik sampai baris terakhir.",h:"F2: <code>=VLOOKUP(A2;'[master_employee_202611181020.xlsx]master_employee'!$A:$D;4;0)</code> (klik sel di file export saat mengetik rumus supaya referensinya otomatis). H2 pakai kolom ke-3. Lalu blok F2:I2 → klik dua kali kotak kecil di pojok untuk isi ke bawah.",c:()=>l1Filled()},
+ {p:"Banyak FALSE padahal angkanya kelihatan sama? Norek dari database tersimpan sebagai <b>teks</b> (segitiga hijau). Ubah jadi angka, sampai yang FALSE tinggal yang benar-benar beda.",h:"Di file export, blok kolom D (no_rekening) → klik kanan → Konversikan ke Angka. Hasil CEK NOREK langsung berubah.",c:()=>l1Filled()&&l1False().norek.length===1},
+ {p:"Laporkan ke IT Helpdesk: NIK mana yang harus di-update, dan apa yang beda?",q:"l1",h:"Lihat baris yang masih FALSE: CEK NOREK = nomor rekening beda; CEK BANK = id bank beda. Cek dua-duanya.",c:()=>G.ans.l1===true}]},
+{n:2,t:"Pastikan seluruh data terkompulir",d:"Create payroll hanya boleh setelah semua penetapan & penonaktifan naker bulan ini masuk ke HRMISTA. Kalau dipaksa, naker yang sudah resign ikut terbayar.",
+ steps:[
+ {p:"Baca chat <b>Area Sumatera</b> di Telegram.",c:()=>(G.ev.read_area||0)>=2},
+ {p:"Cek status NIK <b>20941092</b> di HRMISTA → Employee Management (cari NIK-nya).",h:"Chrome → tab HRMISTA → Employee Management → ketik 20941092 → Cari.",c:()=>G.ev.hr20941092},
+ {p:"Di HRMISTA statusnya masih ACTIVE. Apa yang kamu lakukan?",q:"l2",c:()=>G.ans.l2===true},
+ {p:"Tunggu kabar dari area, lalu cek ulang di HRMISTA: status 20941092 sekarang harus <b>NON ACTIVE</b>.",h:"Buka lagi chat Area Sumatera. Setelah ada konfirmasi, cari ulang NIK-nya di Employee Management.",c:()=>G.ev.hrNonSeen}]},
+{n:3,t:"Login NEWPASTA",d:"NEWPASTA hanya bisa dibuka lewat VPN kantor. Login pakai NIK dan password SSO (di simulasi boleh diisi bebas).",
+ steps:[{p:"Nyalakan <b>VPN</b> dari ikon VPN di menu bar atas.",c:()=>G.vpn},{p:"Chrome → tab <b>NEWPASTA</b> → login.",h:"Klik ikon Chrome di Dock, pilih tab NEWPASTA. Isi NIK & password apa saja.",c:()=>G.np.login}]},
+{n:4,t:"Create Payroll",d:"Payroll dibuat 2 kali: untuk naker Telkom Akses dan Kemitraan. Hati-hati, isian bawaan form biasanya bukan bulan berjalan.",
+ steps:[{p:"Buka <b>Data Payroll → Data Payroll TA</b>.",c:()=>G.ev.payta},
+ {p:"Create Payroll #1: Status Kerja <b>Telkom Akses</b>, Bulan <b>November</b>, Tahun <b>2026</b>, Jenis <b>Reguler</b> → Submit.",c:()=>npHas("Telkom Akses")},
+ {p:"Create Payroll #2: sama, tapi Status Kerja <b>Kemitraan</b>.",c:()=>npHas("Kemitraan")},
+ {p:"Pastikan tidak ada payroll yang salah bulan/tahun/jenis. Kalau ada, hapus.",c:()=>npHas("Telkom Akses")&&npHas("Kemitraan")&&!G.np.rows.some(r=>!r.old&&!(r.bl===11&&r.th===2026&&r.jp==="Reguler"))}]},
+{n:5,t:"Tambah karyawan manual ke Payroll",d:"Sistem hanya mengambil naker aktif sesuai absensi. Naker yang tidak terbawa (mis. sudah non aktif tapi ada BA, atau masuk tengah bulan) dimasukkan manual lewat Insert Payroll Tambahan.",
+ steps:[{p:"Baca instruksi atasan di Telegram.",c:()=>(G.ev.read_atasan||0)>=5},
+ {p:"Cek <b>status kerja</b> kedua NIK di HRMISTA (Telkom Akses = Pegawai Tetap/PKS mitra TA; selain itu Kemitraan).",c:()=>G.ev.hr26070359&&G.ev.hr91260066},
+ {p:"Buat Buku Kerja baru, ketik NIK yang Telkom Akses di A1, Simpan Sebagai <b>Tambahan_TA.xlsx</b> di folder <b>NON TELKOM november/employee</b>.",h:"Dock Excel → Buku Baru (atau File → Buku Kerja Baru). Ketik NIK di A1 → Enter → Simpan Sebagai → pilih folder employee di November.",c:()=>addOK("Tambahan_TA",ADD_TA)},
+ {p:"Buat juga <b>Tambahan_Mitra.xlsx</b> (NIK Kemitraan) di folder yang sama.",c:()=>addOK("Tambahan_Mitra",ADD_KM)},
+ {p:"NEWPASTA → <b>Insert Payroll Tambahan</b>: Tambahan_TA ke payroll Telkom Akses November, Tambahan_Mitra ke Kemitraan November → Submit.",c:()=>insOK()}]},
+{n:6,t:"Master Data (1): download payroll & copy master",d:"Daftar NIK yang sudah masuk payroll (termasuk tambahan) di-download dari NEWPASTA sebagai dasar Master Data. Master bulan lalu dipakai ulang sebagai kanvas.",
+ steps:[{p:"NEWPASTA → <b>Download Payroll</b> untuk baris Telkom Akses November dan Kemitraan November.",h:"Download setelah Insert Payroll Tambahan, supaya NIK tambahan ikut.",c:()=>dlOK()},
+ {p:"Pindahkan kedua file <b>data_payroll_list_2026-11…</b> dari Unduhan ke folder <b>NON TELKOM november</b>.",h:"Finder → Unduhan → klik kanan file → Potong (atau Pindahkan ke…) → buka folder NON TELKOM november → klik kanan → Tempel Item.",c:()=>nFile(novDir(),/^data_payroll_list_2026-11.*08_19/)&&nFile(novDir(),/^data_payroll_list_2026-11.*08_20/)},
+ {p:"<b>Salin</b> (jangan pindahkan) Master Payroll Non Telkom Oktober 2026.xlsx dari folder oktober ke folder november.",c:()=>nFile(byPath(OKT),/^master payroll non telkom oktober 2026\.xlsx$/i)&&novDir().kids.some(k=>/^master payroll/i.test(k.name))},
+ {p:"Ubah nama salinannya menjadi <b>Master Payroll Non Telkom November 2026.xlsx</b>.",c:()=>!!masterNov()&&!!nFile(byPath(OKT),/^master payroll non telkom oktober 2026\.xlsx$/i)}]},
+{n:7,t:"Master Data (2): Employee Non Telkom",d:"Data naker terbaru (aktif & non aktif) diambil dari HRMISTA. File .xls-nya harus dibuka dengan WPS lalu disimpan ulang sebagai .xlsx supaya LEVEL ANGKA terbaca sebagai angka.",
+ steps:[{p:"HRMISTA → Employee Management → scroll ke bawah → <b>Download Non Telkom Aktif</b> dan <b>Download Non Telkom Non Aktif</b>.",c:()=>G.ev.dl_aktif&&G.ev.dl_non},
+ {p:"Buka file Aktif dengan <b>WPS Office</b> (klik kanan → Buka Dengan) → Simpan Sebagai <b>.xlsx</b> ke folder <b>NON TELKOM november/employee</b>.",h:"Kalau terlanjur dibuka Excel, LEVEL ANGKA jadi teks. Tutup, lalu buka ulang file .xls aslinya dengan WPS.",c:()=>empCheck(/^employee_non_telkom_aktif.*\.xlsx$/i)===true},
+ {p:"Lakukan hal yang sama untuk file <b>Non Aktif</b>.",c:()=>empCheck(/^employee_non_telkom_non_aktif.*\.xlsx$/i)===true}]},
+{n:8,t:"Master Data (3): Mapping OM",d:"Mapping OM (Job Management) berisi posisi, direktorat, area, dan branch tiap NIK. Dipakai untuk kolom kuning di Master.",
+ steps:[{p:"HRMISTA → <b>Job Management</b> → scroll ke bawah → <b>Download Job Management</b>.",c:()=>G.ev.dl_job},
+ {p:"Buka dengan WPS → Simpan Sebagai <b>.xlsx</b> ke folder <b>NON TELKOM november/employee</b>.",c:()=>!!nFile(empDir(),/^mappingom.*\.xlsx$/i)}]},
+{n:9,t:"Master Data (4): gabungkan data",d:"Master Payroll = kanvas. NIK dari data_payroll_list, kolom oranye dari Employee Non Telkom, kolom kuning dari Mapping OM. Baris 1 berisi nomor kolom untuk VLOOKUP.",
+ steps:[{p:"Buka <b>Master Payroll Non Telkom November 2026.xlsx</b>. Ganti isi sheet <b>Employee non telkom - AKTIF</b> dan <b>- Non Aktif</b> dengan data download terbaru: kosongkan dulu isi lama (Ctrl+A → Delete), lalu salin semua dari file .xlsx di folder employee dan tempel di A1.",h:"Di Master: tab sheet Employee → klik A1 → Ctrl+A → Delete (data Oktober masih ada NIK yang sudah resign!). Lalu di file Employee hasil WPS: Ctrl+A → Ctrl+C → kembali ke Master → klik A1 → Ctrl+V.",c:()=>l9Emp()},
+ {p:"Sheet <b>Worksheet</b>: tempel NIK (kolom B) dari kedua data_payroll_list November ke kolom <b>A mulai A3</b>. Hapus sisa baris bulan lalu.",h:"Total 24 NIK: 9 Telkom Akses + 15 Kemitraan (sudah termasuk tambahan). Baris sisa Oktober di bawahnya: blok barisnya → Hapus Baris.",c:()=>l9Nik()},
+ {p:"Isi kolom <b>oranye B–G</b> dengan VLOOKUP ke sheet Employee (angka di baris 1 = nomor kolom). Naker non aktif ambil dari sheet Non Aktif.",h:"Contoh C3: <code>=IFERROR(VLOOKUP($A3;'Employee non telkom - AKTIF'!$A:$H;C$1;0);VLOOKUP($A3;'Employee non telkom - Non Aktif'!$A:$H;C$1;0))</code> → salin ke B3:G3 → isi ke bawah.",c:()=>l9Cols(["B","C","D","E","F","G"])},
+ {p:"Isi kolom <b>kuning H–K</b> dengan VLOOKUP ke file <b>MappingOM</b> (buka file-nya, klik ke sana saat menulis rumus).",h:"H3: <code>=VLOOKUP($A3;'[MappingOM 18 November 2026.xlsx]MappingOM (1)'!$B:$G;H$1;0)</code> → salin ke H3:K3 → isi ke bawah.",c:()=>l9Cols(["H","I","J","K"])},
+ {p:"Ada NIK yang kolom kuningnya <b>#N/A</b>. Kenapa?",q:"l9",c:()=>G.ans.l9===true}]}];
+LIST.forEach((g,gi)=>g[2].forEach((t,i)=>{}));
+/* ---- level checks helpers ---- */
+function l1Wb(){return wbOf(findFile(n=>n.name==="Employee Non Telkom 2026.xlsx"))}
+function l1Filled(){const wb=l1Wb();if(!wb)return false;const sh=wb.sheets[0];const D=dbNorek();
+ for(let r=2;r<=1+D.length;r++){const nik=cv(sh,r,1),d=D.find(x=>x[0]===nik);if(!d)return false;const f=cv(sh,r,6),g=cv(sh,r,7),h=cv(sh,r,8),i=cv(sh,r,9);
+  if(!(f===d[3]||f===+d[3]))return false;if(typeof g!=="boolean"||typeof i!=="boolean")return false;if(h!==d[2])return false}return true}
+function l1False(){const wb=l1Wb(),sh=wb.sheets[0],o={norek:[],bank:[]};for(let r=2;r<=sh.nr;r++){if(cv(sh,r,7)===false)o.norek.push(cv(sh,r,1));if(cv(sh,r,9)===false)o.bank.push(cv(sh,r,1))}return o}
+function npHas(sk){return G.np.rows.some(r=>!r.old&&r.sk===sk&&r.bl===11&&r.th===2026&&r.jp==="Reguler")}
+function npRow(sk){return G.np.rows.find(r=>!r.old&&r.sk===sk&&r.bl===11&&r.th===2026&&r.jp==="Reguler")}
+function addOK(base,nik){const f=nFile(empDir(),new RegExp("^"+base+"\\.xlsx$","i"));if(!f)return false;const ns=colANums(wbOf(f));return ns.length===1&&ns[0]===nik}
+function insOK(){const a=npRow("Telkom Akses"),b=npRow("Kemitraan");return a&&b&&a.add.length===1&&a.add[0]===ADD_TA&&b.add.length===1&&b.add[0]===ADD_KM}
+function dlOK(){const a=npRow("Telkom Akses"),b=npRow("Kemitraan");return a&&b&&G.np.dl[a.id]&&G.np.dl[b.id]&&G.np.dl[a.id].add.includes(ADD_TA)&&G.np.dl[b.id].add.includes(ADD_KM)}
+function l9Emp(){const wb=masterNov();if(!wb)return false;const a=sheetOf(wb,"Employee non telkom - AKTIF"),n=sheetOf(wb,"Employee non telkom - Non Aktif");if(!a||!n)return false;
+ const colA=sh=>{const o=[];for(let r=2;r<=sh.nr;r++)o.push(cv(sh,r,1));return o};const A=colA(a),N=colA(n);
+ const lvOk=[...Array(Math.max(0,a.nr-1))].every((_,i)=>{const v=cv(a,i+2,8);return !(typeof v==="string"&&isNumStr(v))});
+ return A.includes(ADD_TA)&&!A.includes(PENDING_NIK)&&N.includes(PENDING_NIK)&&N.includes(ADD_KM)&&lvOk}
+function l9Nik(){const wb=masterNov();if(!wb)return false;const sh=sheetOf(wb,"Worksheet");const got=wsRows(sh).map(r=>cv(sh,r,1));const exp=EXPECT_WS();return got.length===exp.length&&exp.every(x=>got.includes(x))}
+function l9Cols(cols){if(!l9Nik())return false;const sh=sheetOf(masterNov(),"Worksheet");for(const r of wsRows(sh)){const e=expectedWS(cv(sh,r,1));for(const c of cols){if(!same(cv(sh,r,CN(c)),e[c]))return false}}return true}
+/* ---- questions ---- */
+const Q={
+ l1:{t:"Pilih yang dikirim ke IT Helpdesk (boleh lebih dari satu):",multi:true,opts:()=>[["21980047 — NOREK beda",1],["21980047 — ID BANK beda",0],["18940320 — NOREK beda",0],["18940320 — ID BANK beda",1],["905132 — NOREK beda",0],["91260066 — NOREK beda",0]],
+  ok:"Benar. Query update norek & id bank untuk dua NIK itu dijadikan satu file lalu dikirim ke IT Helpdesk.",bad:"Belum tepat. Lihat lagi baris yang FALSE di CEK NOREK dan CEK BANK."},
+ l2:{t:"Statusnya masih ACTIVE. Kamu…",opts:()=>[["Lanjut create payroll sekarang, nanti dipotong di bulan depan",0],["Tunggu sampai penonaktifan masuk HRMISTA, baru create payroll",1],["Edit sendiri statusnya di HRMISTA",0]],
+  ok:"Tepat. Create payroll menarik naker aktif saat itu juga. Kalau dipaksa, naker resign ikut terbayar.",bad:"Kalau payroll dibuat sekarang, naker yang sudah resign ikut dibayar. Data HRMISTA juga bukan wewenang payroll untuk diubah."},
+ l9:{t:"NIK yang kolom kuningnya #N/A adalah…",opts:()=>[["91260066 — naker baru masuk 16 Nov, belum ada di Mapping OM",1],["26070359 — karena sudah non aktif",0],["Rumus VLOOKUP-nya salah",0]],
+  ok:"Benar. Naker baru belum masuk Mapping OM. Catat untuk dikonfirmasi ke tim organisasi / diisi manual.",bad:"Cek lagi: NIK mana yang #N/A, lalu cari NIK itu di file MappingOM."}};
+ACT.qans=t=>{const k=t.dataset.q,q=Q[k],box=t.closest(".qbox");const pick=[...box.querySelectorAll("input:checked")].map(x=>+x.value);if(!pick.length){toast("Pilih jawaban dulu.",1);return}
+ const O=q.opts();const right=O.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);const ok=pick.length===right.length&&right.every(i=>pick.includes(i));
+ if(ok){G.ans[k]=true;toast(q.ok);if(k==="l2"){G.l2wait=true;setTimeout(()=>{G.pendingDone=true;toast("🔔 Pesan baru dari Area Sumatera di Telegram.");dock();redraw("telegram");redraw("chrome");hud()},5000)}}
+ else{mistake(q.bad)}tick()};
+/* ---- scoring ---- */
+function mistake(m){G.err++;G.lvErr[G.lv]=(G.lvErr[G.lv]||0)+1;toast("✕ "+m,1);hud()}
+ACT.hint=t=>{const i=+t.dataset.i;const k=G.lv+":"+i;if(!G.stepHint)G.stepHint={};if(!G.stepHint[k]){G.stepHint[k]=1;G.lvHint[G.lv]=(G.lvHint[G.lv]||0)+1}hud()};
+function lvScore(i){return Math.max(0,100-15*(G.lvErr[i]||0)-5*(G.lvHint[i]||0)-10*((G.lvSkipN||{})[i]||0))}
+/* ---- HUD ---- */
+function hud(){const el=$("hud");el.className=G.hud?"":"hide";if(!G.hud)return;const lv=LV[G.lv];
+ const st=lv.steps.map((s,i)=>({...s,ok:!!G.stepDone[G.lv+":"+i]}));const cur=st.findIndex(s=>!s.ok);
+ const total=Object.keys(G.done).reduce((a,k)=>a+G.done[k],0);
+ let h=`<div class="hd"><div class="kick">Kiriman A · Level ${lv.n} dari 40</div><h2>${esc(lv.t)}</h2><div class="meta"><span>Skor ${total}</span><span>Kesalahan level ini: ${G.lvErr[G.lv]||0}</span><span>Petunjuk: ${G.lvHint[G.lv]||0}</span></div></div><div class="body" data-keep="hud"><div class="lvdesc">${lv.d}</div>`;
+ st.forEach((s,i)=>{const sh=G.stepHint&&G.stepHint[G.lv+":"+i];h+=`<div class="step ${s.ok?"done":""} ${i===cur?"cur":""} ${sh?"showh":""}"><span class="s">${s.ok?"✓":i+1}</span><div style="flex:1"><p>${s.p}</p>`;
+  if(s.q&&!s.ok&&i===cur){const q=Q[s.q];h+=`<div class="qbox"><div style="font-size:12px;color:#ffd58a;margin-bottom:4px">${q.t}</div>${q.opts().map((o,j)=>`<label><input type="${q.multi?"checkbox":"radio"}" name="q${s.q}" value="${j}">${o[0]}</label>`).join("")}<button class="btn b1" style="margin-top:6px" data-a="qans" data-q="${s.q}">Jawab</button></div>`}
+  if(!s.ok){const k=G.lv+":"+i,wm=G.whyMsg&&G.whyMsg[k];if(s.h&&sh)h+=`<div class="h" style="display:block">💡 ${s.h}</div>`;
+   h+=`<div>${s.h&&!sh?`<button class="hbtn" data-a="hint" data-i="${i}">💡 Petunjuk (−5)</button> `:""}<button class="hbtn" data-a="why" data-i="${i}">❓ Kenapa belum?</button> <button class="hbtn" data-a="skipstep" data-i="${i}" style="${G.skipAsk===k?"background:#7a2e2e;border-color:#ff5f57;color:#fff":""}">${G.skipAsk===k?"Yakin? klik lagi (−10)":"⏭ Lewati langkah"}</button></div>`;
+   if(wm)h+=`<div style="font-size:12px;color:#9fd3ff;margin-top:6px;line-height:1.45;background:#14243a;border-radius:6px;padding:6px 8px">❓ ${wm}</div>`}
+  else if(G.stepSkipped&&G.stepSkipped[G.lv+":"+i])h+=`<div style="font-size:11px;color:#8e88bd;margin-top:3px">dilewati</div>`;h+=`</div></div>`});
+ if(G.done[G.lv]===undefined)h+=`<div style="margin:6px 0 4px"><button class="hbtn" data-a="skiplv" style="${G.skipAsk==="lv"?"background:#7a2e2e;border-color:#ff5f57;color:#fff":""}">${G.skipAsk==="lv"?"Yakin? Level dikerjakan otomatis, skor 0 — klik lagi":"⏭ Lewati level ini (dikerjakan otomatis)"}</button></div>`;
+ h+=`<div class="lvlist">`;let n=0;LIST.forEach(([g,gt,items])=>{h+=`<div class="grp">${g}. ${gt}</div>`;items.forEach(t=>{n++;const i=n-1,done=G.done[i]!==undefined,curL=i===G.lv,lock=i>=LV.length;
+  h+=`<div class="lvrow ${done?"done":curL?"cur":lock?"lock":""}"><span class="n">${n}</span><span>${esc(t)}</span><span class="st">${done?(G.skip&&G.skip[i]?"dilewati":"✓ "+G.done[i]):curL?"▶":lock?"🔒":""}</span></div>`})});
+ h+=`<p style="font-size:11px;color:#6d68a0;margin-top:10px">🔒 Level 10–40 dibuka di kiriman B & C.</p></div></div>`;
+ const keep=el.querySelector("[data-keep=hud]");const sc=keep?keep.scrollTop:0;el.innerHTML=h;const k2=el.querySelector("[data-keep=hud]");if(k2)k2.scrollTop=sc}
+/* ---- tick: cek langkah ---- */
+let TICKING=false;
+function tick(){if(TICKING||!G.started)return;TICKING=true;try{const lv=LV[G.lv];let ch=false;
+ lv.steps.forEach((s,i)=>{const k=G.lv+":"+i;let ok=false;try{ok=!!s.c()}catch(e){ok=false}if(ok&&!G.stepDone[k]){G.stepDone[k]=1;ch=true}});
+ if(lv.steps.every((s,i)=>G.stepDone[G.lv+":"+i])&&G.done[G.lv]===undefined){G.done[G.lv]=lvScore(G.lv);hud();setTimeout(levelDone,350)}else hud();
+ if(ch)dock()}finally{TICKING=false}}
+function levelDone(){const i=G.lv,lv=LV[i];const last=i===LV.length-1;
+ modal(`<div class="kick">Level ${lv.n} selesai</div><h3>${esc(lv.t)} ✓</h3><p>Skor level: <b>${G.done[i]}</b> / 100 · kesalahan ${G.lvErr[i]||0} · petunjuk ${G.lvHint[i]||0} · langkah dilewati ${(G.lvSkipN||{})[i]||0}</p>
+ ${last?`<p style="margin-top:10px">🎉 <b>Kiriman A selesai.</b> Master Data November sudah siap jadi dasar komponen. Total skor: <b>${Object.values(G.done).reduce((a,b)=>a+b,0)}</b> / ${LV.length*100}.</p><p>Level 10–40 (komponen, evaluasi, resume, bank) menyusul di kiriman B & C.</p>`:`<p style="margin-top:8px">Berikutnya: <b>Level ${LV[i+1].n} · ${esc(LV[i+1].t)}</b></p>`}
+ <div style="margin-top:16px;display:flex;gap:8px">${last?`<button class="btn b1" data-a="unmodal">Tutup</button>`:`<button class="btn b1" data-a="nextlv">Lanjut</button>`}</div>`);
+ try{localStorage.setItem(LS,JSON.stringify({lv:Math.max(i+1,+(JSON.parse(localStorage.getItem(LS)||"{}").lv||0)),done:G.done}))}catch(e){}}
+ACT.nextlv=()=>{unmodal();G.lv++;hud();dock();redraw("telegram");introLevel();tick()};
+function introLevel(){const lv=LV[G.lv];toast(`▶ Level ${lv.n}: ${lv.t}`)}
+</script>
+<script>
+/* ================= "Kenapa belum?" + skip ================= */
+const wsFind=re=>{const o=[];walk(FS,n=>{if(n.kind==="file"&&re.test(n.name))o.push(pathOf(n))});return o};
+const fmtV=v=>v===null?"(kosong)":isE(v)?v.err:typeof v==="string"?`"${v}"`+(isNumStr(v)?" (angka disimpan sebagai TEKS)":""):String(v);
+function l1Diag(){const wb=l1Wb();if(!G.ev.dbexp)return "Belum ada file export DBeaver di Unduhan. Selesaikan langkah 2 dulu.";if(!wb)return "File Employee Non Telkom 2026.xlsx tidak ditemukan.";
+ const sh=wb.sheets[0],D=dbNorek();for(let r=2;r<=1+D.length;r++){const nik=cv(sh,r,1),d=D.find(x=>x[0]===nik);const f=cv(sh,r,6),g=cv(sh,r,7),h=cv(sh,r,8),i=cv(sh,r,9);
+  if(f===null)return `F${r} masih kosong. Isi VLOOKUP NIK ke file export (kolom no_rekening), lalu tarik sampai baris ${1+D.length}.`;
+  if(isE(f))return `F${r} hasilnya ${f.err}. Cek rentang tabel ('[master_employee_…xlsx]master_employee'!$A:$D) dan nomor kolom (no_rekening = kolom ke-4), pakai 0 di akhir.`;
+  if(!(f===d[3]||f===+d[3]))return `F${r} = ${fmtV(f)}, seharusnya no_rekening dari database (${d[3]}). Nomor kolom VLOOKUP-nya mungkin salah.`;
+  if(typeof g!=="boolean")return `G${r} harus rumus perbandingan yang hasilnya TRUE/FALSE, contoh =D${r}=F${r}. Sekarang: ${fmtV(g)}.`;
+  if(h===null||isE(h)||h!==d[2])return `H${r} = ${fmtV(h)}, seharusnya id_bank dari database (${d[2]}). Kolom id_bank = kolom ke-3 di file export.`;
+  if(typeof i!=="boolean")return `I${r} harus rumus =C${r}=H${r} (hasil TRUE/FALSE). Sekarang: ${fmtV(i)}.`}return "Kolom F–I sudah benar."}
+function l9Diag(k){const wb=masterNov();if(!wb)return "Master Payroll Non Telkom November 2026.xlsx tidak ada di folder NON TELKOM november (selesaikan level 6).";
+ if(k===0){const a=sheetOf(wb,"Employee non telkom - AKTIF"),n=sheetOf(wb,"Employee non telkom - Non Aktif");if(!a||!n)return "Nama sheet Employee di Master berubah/terhapus.";
+  const A=[],N=[];for(let r=2;r<=a.nr;r++)A.push(cv(a,r,1));for(let r=2;r<=n.nr;r++)N.push(cv(n,r,1));
+  if(!A.includes(ADD_TA))return "Sheet AKTIF belum berisi data terbaru (NIK 91260066 belum ada). Tempel isi file Employee_Non_Telkom_Aktif…xlsx di A1.";
+  if(A.includes(PENDING_NIK))return "Sheet AKTIF masih berisi NIK 20941092 (data Oktober yang tersisa di bawah). Kosongkan dulu sheet-nya (Ctrl+A → Delete), baru tempel ulang.";
+  if(!N.includes(PENDING_NIK)||!N.includes(ADD_KM))return "Sheet Non Aktif belum berisi data terbaru. Tempel isi file Employee_Non_Telkom_Non_Aktif…xlsx di A1.";
+  for(let r=2;r<=a.nr;r++){const v=cv(a,r,8);if(typeof v==="string"&&isNumStr(v))return `LEVEL ANGKA di sheet AKTIF baris ${r} tersimpan sebagai teks. File Employee-nya dibuka pakai Excel, bukan WPS (ulang level 7, atau Konversi ke Angka kolom H).`}return "OK"}
+ const sh=sheetOf(wb,"Worksheet");const rows=wsRows(sh),got=rows.map(r=>cv(sh,r,1)),exp=EXPECT_WS();
+ const miss=exp.filter(x=>!got.includes(x)),extra=got.filter(x=>!exp.includes(x));
+ if(k===1){if(got.length!==exp.length||miss.length||extra.length)return `Kolom A (mulai A3) berisi ${got.length} NIK, seharusnya ${exp.length}.`+(miss.length?` Belum ada: ${miss.slice(0,5).join(", ")}${miss.length>5?"…":""}.`:"")+(extra.length?` Tidak seharusnya ada (sisa Oktober / salah tempel): ${extra.slice(0,5).map(fmtV).join(", ")}${extra.length>5?"…":""}.`:"")+(got.some(v=>typeof v==="string")?" Ada NIK berupa teks.":"");return "OK"}
+ if(k===2||k===3){if(miss.length||extra.length)return "Selesaikan langkah 2 dulu (daftar NIK di kolom A belum tepat).";const cols=k===2?"BCDEFG":"HIJK";
+  for(const r of rows){const e=expectedWS(cv(sh,r,1));for(const c of cols){const v=cv(sh,r,CN(c));if(!same(v,e[c]))return `${c}${r} (NIK ${cv(sh,r,1)}) = ${fmtV(v)}, seharusnya ${e[c]==="#N/A"?"#N/A (tidak ada di Mapping OM)":fmtV(e[c]===""?null:e[c])}.`+
+   (isE(v)&&k===2?" Kalau naker ini non aktif, ambil dari sheet Non Aktif (pakai IFERROR).":"")+(v===null?" Selnya masih kosong — isi rumus lalu tarik ke bawah.":"")}}return "OK"}return ""}
+const WHY=[
+ [()=>"File Employee Non Telkom 2026.xlsx belum terbuka di Excel. Finder → Bahan → Rekening Mitra (PIC Data Naker) → klik dua kali.",
+  ()=>!G.vpn?"VPN belum menyala, jadi DBeaver tidak bisa terhubung ke database.":!G.ev.dbran?"Query belum dijalankan (klik ▶ Jalankan).":!G.ev.dbexp?"Hasil query belum di-export (tombol ⤓ Export data → Excel).":`File export hanya berisi kolom: ${G.ev.dbcols}. Tambahkan id_bank dan no_rekening ke query, jalankan lagi, lalu export lagi.`,
+  l1Diag,
+  ()=>{const f=l1False();return `Saat ini CEK NOREK masih FALSE di ${f.norek.length} baris (${f.norek.slice(0,4).join(", ")}${f.norek.length>4?"…":""}). Harusnya cuma 1. No rekening dari database masih teks: blok kolom D di file export → klik kanan → Konversikan ke Angka.`},
+  ()=>"Pilihanmu belum tepat. Lihat baris yang masih FALSE di CEK NOREK (kolom G) dan CEK BANK (kolom I)."],
+ [()=>"Chat Area Sumatera belum dibuka di Telegram.",()=>"NIK 20941092 belum dicari di HRMISTA → Employee Management.",()=>"Jawaban belum dipilih / belum tepat.",
+  ()=>!G.pendingDone?"Konfirmasi dari area belum masuk. Tunggu ±5 detik setelah menjawab langkah 3, lalu cek Telegram.":"Cari ulang NIK 20941092 di HRMISTA (Employee Management → Cari) untuk melihat status barunya."],
+ [()=>"VPN belum menyala. Klik ikon VPN di menu bar atas → Hubungkan.",()=>!G.vpn?"VPN belum menyala.":"Belum login. Chrome → tab NEWPASTA → isi NIK & password → Login."],
+ [()=>"Menu Data Payroll → Data Payroll TA belum dibuka.",
+  ()=>"Belum ada payroll Telkom Akses · November · 2026 · Reguler. Ingat: isian bawaan form = Kemitraan / Januari / 2025.",
+  ()=>"Belum ada payroll Kemitraan · November · 2026 · Reguler.",
+  ()=>{const b=G.np.rows.filter(r=>!r.old&&!(r.bl===11&&r.th===2026&&r.jp==="Reguler"));return b.length?"Masih ada payroll salah: "+b.map(r=>`${r.sk} ${BLN[r.bl-1]} ${r.th} ${r.jp}`).join("; ")+". Hapus lewat tombol merah.":"Selesaikan langkah 2 dan 3 dulu."}],
+ [()=>"Pesan dari Atasan di Telegram belum dibuka.",()=>"Belum dicek di HRMISTA: "+[26070359,91260066].filter(n=>!G.ev["hr"+n]).join(", ")+".",
+  ()=>tamDiag("Tambahan_TA",ADD_TA),()=>tamDiag("Tambahan_Mitra",ADD_KM),
+  ()=>{const a=npRow("Telkom Akses"),b=npRow("Kemitraan");if(!a||!b)return "Payroll November belum dibuat (level 4).";return `Payroll Telkom Akses November berisi tambahan: ${a.add.join(", ")||"(belum ada)"} — seharusnya ${ADD_TA}. Kemitraan November: ${b.add.join(", ")||"(belum ada)"} — seharusnya ${ADD_KM}.`+((a.add.length>1||b.add.length>1)?" Ada NIK yang salah masuk; hapus payroll itu & buat ulang (level 4), atau lewati langkah.":"")}],
+ [()=>{const a=npRow("Telkom Akses"),b=npRow("Kemitraan");if(!a||!b)return "Payroll November belum ada.";if(!G.np.dl[a.id]||!G.np.dl[b.id])return "Belum Download Payroll di "+[!G.np.dl[a.id]?"Telkom Akses":"",!G.np.dl[b.id]?"Kemitraan":""].filter(Boolean).join(" & ")+" November.";return "File download dibuat sebelum NIK tambahan di-insert. Download ulang."},
+  ()=>{const f=wsFind(/^data_payroll_list_2026-11/i);return f.length?"File data_payroll_list November ada di: "+f.join(" · ")+". Harus di folder Dokumen/PAYROLL/NON TELKOM november (bukan subfolder).":"Belum ada file data_payroll_list November. Download dulu."},
+  ()=>!nFile(byPath(OKT),/^master payroll non telkom oktober 2026\.xlsx$/i)?"Master Oktober tidak ada lagi di folder oktober — sepertinya dipindah/di-rename, bukan disalin. Kembalikan (Urungkan tidak tersedia, pakai Lewati langkah).":"Belum ada salinan Master di folder november. Klik kanan Master Oktober → Salin → buka folder november → klik kanan → Tempel Item.",
+  ()=>{const f=novDir().kids.filter(k=>/^master payroll/i.test(k.name)).map(k=>k.name);return f.length?`Nama file di folder november sekarang: ${f.join(", ")}. Harus persis "Master Payroll Non Telkom November 2026.xlsx".`:"Belum ada file Master di folder november."}],
+ [()=>"Belum download: "+[!G.ev.dl_aktif?"Non Telkom Aktif":"",!G.ev.dl_non?"Non Telkom Non Aktif":""].filter(Boolean).join(" & ")+". HRMISTA → Employee Management → tombol di bawah tabel.",
+  ()=>empDiag(/^employee_non_telkom_aktif.*\.xlsx$/i,"Aktif"),()=>empDiag(/^employee_non_telkom_non_aktif.*\.xlsx$/i,"Non Aktif")],
+ [()=>"Belum download Job Management (HRMISTA → Job Management → tombol di bawah).",()=>{const f=wsFind(/^mappingom.*\.xlsx$/i);return f.length?"File .xlsx Mapping OM ada di: "+f.join(" · ")+". Harus di NON TELKOM november/employee.":"Belum ada versi .xlsx. Buka file .xls dengan WPS → Simpan Sebagai → format .xlsx → folder employee November."}],
+ [()=>l9Diag(0),()=>l9Diag(1),()=>l9Diag(2),()=>l9Diag(3),()=>"Jawaban belum tepat. Lihat NIK mana yang #N/A, lalu cari NIK itu di file MappingOM."]];
+function tamDiag(base,nik){const p=wsFind(new RegExp("^"+base,"i"));const f=nFile(empDir(),new RegExp("^"+base+"\\.xlsx$","i"));
+ if(!f)return p.length?`Ditemukan ${p.join(" · ")} — tapi harus bernama persis ${base}.xlsx di folder NON TELKOM november/employee.`:`File ${base}.xlsx belum ada. Buat Buku Baru, ketik NIK di A1, Simpan Sebagai ke folder employee November.`;
+ const ns=colANums(wbOf(f));return `Isi kolom A di ${base}.xlsx: ${ns.join(", ")||"(tidak ada NIK)"}. Seharusnya hanya ${nik}.`+(ns.length===0?" NIK harus angka, bukan teks.":"")}
+function empDiag(re,lbl){const f=nFile(empDir(),re);if(!f){const p=wsFind(re);return p.length?`File ${lbl} .xlsx ada di ${p.join(" · ")} — pindahkan/simpan ke NON TELKOM november/employee.`:`Belum ada file ${lbl} berformat .xlsx di folder employee November. Buka .xls-nya dengan WPS → Simpan Sebagai → .xlsx.`}
+ return `File ${f.name} dibuka dengan Excel dulu, jadi LEVEL ANGKA tersimpan sebagai teks. Buka ulang file .xls aslinya di Unduhan dengan WPS, lalu Simpan Sebagai lagi (timpa).`}
+ACT.why=t=>{const i=+t.dataset.i;let m="";try{m=(WHY[G.lv][i]||(()=>""))()}catch(e){m=""}G.whyMsg=G.whyMsg||{};G.whyMsg[G.lv+":"+i]=m||"Langkah ini belum terdeteksi selesai. Baca lagi instruksinya.";hud()};
+ACT.skipstep=t=>{const i=+t.dataset.i,k=G.lv+":"+i;if(!G.skipAsk||G.skipAsk!==k){G.skipAsk=k;hud();return}G.skipAsk=null;G.stepDone[k]=1;G.stepSkipped=G.stepSkipped||{};G.stepSkipped[k]=1;G.lvSkipN=G.lvSkipN||{};G.lvSkipN[G.lv]=(G.lvSkipN[G.lv]||0)+1;
+ const q=LV[G.lv].steps[i].q;if(q)G.ans[q]=true;if(q==="l2"&&!G.pendingDone){G.pendingDone=true}toast("⏭ Langkah dilewati (−10). Langkah sesudahnya mungkin butuh hasil langkah ini — lewati juga kalau perlu.");tick()};
+ACT.skiplv=()=>{if(G.skipAsk!=="lv"){G.skipAsk="lv";hud();return}G.skipAsk=null;const i=G.lv;G.started=false;try{SOLVE[i]()}catch(e){}G.started=true;dirty();LV[i].steps.forEach((s,j)=>G.stepDone[i+":"+j]=1);G.skip=G.skip||{};G.skip[i]=1;G.done[i]=0;redraw();xRefreshAll&&G.wins.some(w=>w.app==="xl")&&xRefreshAll();hud();setTimeout(levelDone,200)};
+</script>
+<script>
+/* ================= solver (untuk "mulai dari level …") ================= */
+function moveTo(n,d){n.parent.kids=n.parent.kids.filter(k=>k!==n);n.name=uniqueName(d,n.name);add(d,n);const wb=wbOf(n);if(wb)wb.name=n.name}
+function saveCopy(n,d,name){const wb=wbOf(n);const c=cloneWB(wb,name);return newXFile(d,name,c)}
+const SOLVE=[
+ ()=>{G.vpn=true;G.db.sql="select nik, nama_di_rekening, id_bank, no_rekening from master_employee me";ACT.dbrun();ACT.dbexp();
+  const ex=WBS.get(G.ev.dbexp);const es=ex.sheets[0];for(let r=2;r<=es.nr;r++){const v=es.cells[A1(r,4)];if(isNumStr(v))es.cells[A1(r,4)]=+v}
+  const sh=l1Wb().sheets[0];const ref=`'[${ex.name}]master_employee'!`;["NOREK DB","CEK NOREK","BANK DB","CEK BANK"].forEach((h,i)=>{setRaw(sh,1,6+i,h);sh.sty[A1(1,6+i)]="hdr"});
+  for(let r=2;r<=sh.nr;r++){setRaw(sh,r,6,`=VLOOKUP(A${r},${ref}$A:$D,4,0)`);setRaw(sh,r,7,`=D${r}=F${r}`);setRaw(sh,r,8,`=VLOOKUP(A${r},${ref}$A:$D,3,0)`);setRaw(sh,r,9,`=C${r}=H${r}`)}
+  dirty();G.ans.l1=true;G.vpn=false},
+ ()=>{G.ev.read_area=2.5;G.ev.hr20941092=1;G.ans.l2=true;G.pendingDone=true;G.ev.hrNonSeen=1},
+ ()=>{G.vpn=true;G.np.login=true;G.np.page="home";$("vdot").classList.add("on")},
+ ()=>{G.ev.payta=1;G.np.page="payta";G.np.rows=G.np.rows.filter(r=>r.old||(r.bl===11&&r.th===2026&&r.jp==="Reguler"));["Telkom Akses","Kemitraan"].filter(sk=>!npHas(sk)).forEach(sk=>G.np.rows.push({id:uid(),sk,bl:11,th:2026,jp:"Reguler",n:sk==="Telkom Akses"?PAY_TA.length:PAY_KM.length,add:[]}))},
+ ()=>{G.ev.read_atasan=5;G.ev.hr26070359=1;G.ev.hr91260066=1;
+  [["Tambahan_TA",ADD_TA],["Tambahan_Mitra",ADD_KM]].forEach(([n,k])=>{if(addOK(n,k))return;const old=nFile(empDir(),new RegExp("^"+n+"\\.xlsx$","i"));if(old)empDir().kids=empDir().kids.filter(x=>x!==old);const wb=mkWB(n+".xlsx",[["Sheet1",[[k]]]]);newXFile(empDir(),n+".xlsx",wb)});
+  npRow("Telkom Akses").add=[ADD_TA];npRow("Kemitraan").add=[ADD_KM]},
+ ()=>{[npRow("Telkom Akses"),npRow("Kemitraan")].forEach(r=>ACT.npdl({dataset:{id:r.id}}));
+  filesIn("Unduhan").filter(f=>/^data_payroll_list_2026-11/.test(f.name)).forEach(f=>moveTo(f,novDir()));
+  const m=nFile(byPath(OKT),/^master payroll non telkom oktober/i);if(!masterNov()&&m)dupNode(m,novDir(),"Master Payroll Non Telkom November 2026.xlsx")},
+ ()=>{ACT.hrdl({dataset:{k:"aktif"}});ACT.hrdl({dataset:{k:"non"}});
+  empDir().kids=empDir().kids.filter(x=>!/^employee_non_telkom/i.test(x.name));saveCopy(nodeById(G.ev.dl_aktif),empDir(),"Employee_Non_Telkom_Aktif_2026-11-18.xlsx");saveCopy(nodeById(G.ev.dl_non),empDir(),"Employee_Non_Telkom_Non_Aktif_2026-11-18.xlsx")},
+ ()=>{ACT.hrdl({dataset:{k:"job"}});empDir().kids=empDir().kids.filter(x=>!/^mappingom.*xlsx$/i.test(x.name));saveCopy(nodeById(G.ev.dl_job),empDir(),"MappingOM 18 November 2026.xlsx")},
+ ()=>{}];
+function startAt(k){G.started=false;for(let i=0;i<k;i++){SOLVE[i]();G.done[i]=0;G.skip=G.skip||{};G.skip[i]=1;LV[i].steps.forEach((s,j)=>G.stepDone[i+":"+j]=1)}G.lv=k;$("vdot").classList.toggle("on",G.vpn);
+ G.wins.slice().forEach(w=>closeWin(w));CHATS.forEach(([c])=>G.tg.read[c]=MSG.filter(m=>m.chat===c&&m.lv<LV[k].n).length);
+ G.started=true;dirty();openWin("finder",{x:40,y:60});hud();dock();introLevel();tick()}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/1000);const st=$("stage");st.style.transform=`scale(${s})`;st.dataset.s=s;st.style.left=Math.max(0,(innerWidth-1600*s)/2)+"px";st.style.top=Math.max(0,(innerHeight-1000*s)/2)+"px"}
+addEventListener("resize",fit);
+function intro(){let saved=0;try{saved=+(JSON.parse(localStorage.getItem(LS)||"{}").lv||0)}catch(e){}
+ modal(`<div class="kick">Simulasi Payroll Non Telkom · Kiriman A</div><h3>Selamat datang di meja payroll 👋</h3>
+ <p>Kamu staf payroll HC Shared Service. Hari ini 18 November 2026, waktunya memulai payroll Non Telkom bulan November.</p>
+ <ul><li><b>Papan Misi</b> di kanan berisi langkah tiap level. Langkah tercentang otomatis kalau pekerjaanmu sudah benar.</li>
+ <li>Aplikasi dibuka dari <b>Dock</b> di bawah: Finder, Chrome (HRMISTA & NEWPASTA), Telegram, Excel, WPS, dan DBeaver. Jendela bisa digeser lewat bilah judulnya.</li>
+ <li>Excel-nya sungguhan: rumus VLOOKUP, IFERROR, ROUND, dll. benar-benar dihitung. Klik sel lain saat menulis rumus untuk mengambil referensi, F4 untuk $, Ctrl+C/Ctrl+V, klik kanan untuk menu.</li>
+ <li>Salah langkah mengurangi skor 15, membuka petunjuk mengurangi 5.</li>
+ <li>Semua nama, NIK, dan rekening di simulasi ini <b>fiktif</b>. Password VPN/SSO tidak dipakai.</li></ul>
+ <p>Kiriman A berisi <b>level 1–9 (Pra Payroll)</b>. Level 10–40 menyusul.</p>
+ <div style="margin-top:16px;display:flex;gap:10px;align-items:center"><button class="btn b1" data-a="go" data-k="0">Mulai dari Level 1</button>
+ <select id="golv" style="background:#2c2846;color:#fff;border:1px solid #4a4472;border-radius:7px;padding:6px">${LV.map((l,i)=>`<option value="${i}" ${i===Math.min(saved,LV.length-1)&&saved?"selected":""}>Level ${l.n} · ${esc(l.t)}</option>`).join("")}</select><button class="btn b2" data-a="go" data-k="sel">Latihan dari level ini</button></div>
+ <p style="font-size:12px;color:#8e88bd;margin-top:10px">“Latihan dari level ini” menyelesaikan level sebelumnya secara otomatis (tanpa skor) supaya kamu bisa langsung berlatih.</p>`)}
+ACT.go=t=>{const k=t.dataset.k==="sel"?+$("golv").value:0;unmodal();G.hud=true;startAt(k)};
+buildFS();npInit();fit();dock();intro();
+</script>
+</body></html>
